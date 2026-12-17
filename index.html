@@ -365,12 +365,12 @@ async function refreshCounter(){
 async function loadAll(){
   const [pr, st] = await Promise.all([
     sb.from('products').select('*').order('id'),
-    sb.from('settings').select('data').eq('id',1).maybeSingle()
+sb.from('settings').select('data').maybeSingle()
   ]);
   if(pr.error) dbErr(pr.error);
   db.products = (pr.data || []).map(fixProd);
   if(st.data && st.data.data){ db.settings = Object.assign({}, DEF.settings, st.data.data); }
-  else { Object.assign(db.settings,{tpl:ESG_TPL,tplHide:true,tplTop:80,tplBottom:50,tplSide:12}); await saveSettings(); }
+else { await saveSettings(); }
   await refreshCounter();
   renderProducts(); render(); applyPaper(); applyLang();
 }
