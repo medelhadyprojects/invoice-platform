@@ -347,7 +347,12 @@ try { const pr = JSON.parse(localStorage.getItem(PREF_KEY) || '{}'); if(pr.lang)
 const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify({lang:db.lang, paper:db.paper})); } catch(e){} };
 const dbErr = e => { toast(T('تعذر الحفظ') + ': ' + (e && e.message || '')); return false; };
 async function saveSettings(){
-  const { error } = await sb.from('settings').upsert({ id:1, data:db.settings, updated_at:new Date().toISOString() });
+  const { data:{ session } } = await sb.auth.getSession();
+  if(!session) return;
+  const { error } = await sb.from('settings').upsert(
+    { user_id: session.user.id, data: db.settings, updated_at: new Date().toISOString() },
+    { onConflict: 'user_id' }
+  );
   if(error) dbErr(error);
 }
 let saveTimer;
