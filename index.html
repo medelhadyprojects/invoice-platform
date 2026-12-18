@@ -271,7 +271,18 @@
     </table>
   </div>
 </div>
-
+<!-- تبويب المشتركين (لمدير المنصة فقط) -->
+<div id="tab-subs" class="wrap hidden">
+  <div class="panel">
+    <h2>👥 المشتركين</h2>
+    <div id="subsTotals" class="note" style="font-size:14px;color:#111827"></div>
+    <table style="margin-top:10px">
+      <thead><tr><th>المحل</th><th>الهاتف</th><th>تاريخ التسجيل</th><th>الفواتير</th><th>الإيراد</th><th>آخر فاتورة</th><th>العمال</th></tr></thead>
+      <tbody id="subsBody"></tbody>
+    </table>
+    <div style="margin-top:10px"><button class="btn gray sm" id="subsRefresh">🔄 تحديث</button></div>
+  </div>
+</div>
 <!-- تبويب الأدمن (للمالك فقط) -->
 <div id="tab-admin" class="wrap hidden">
   <div class="panel">
