@@ -26,8 +26,8 @@
   button.btn.gray{background:#6b7280}
   button.btn.green{background:#16a34a}
   button.btn.red{background:#dc2626}
+  button.btn.on{background:#16a34a}
   button.sm{padding:4px 10px;font-size:12px}
-    button.btn.on{background:#16a34a}
   .row{display:flex;gap:8px;align-items:flex-end}
   .row>*{flex:1}
   .row>.fit{flex:0 0 auto}
@@ -49,6 +49,9 @@
   .totals{margin-top:12px;margin-right:auto;width:260px;margin-left:0;font-size:14px}
   .totals div{display:flex;justify-content:space-between;padding:4px 0}
   .totals .grand{border-top:2px solid var(--main);font-weight:bold;font-size:17px;margin-top:4px;padding-top:8px}
+  .sigwrap{margin-top:26px;display:none;text-align:center;width:240px;margin-inline-start:auto}
+  .sigwrap img{max-height:90px;max-width:240px;display:block;margin:0 auto}
+  .sigwrap .sigline{border-top:1px solid #9ca3af;padding-top:4px;font-size:13px;color:#4b5563;margin-top:4px}
   .foot{margin-top:30px;text-align:center;font-size:12px;color:#6b7280;border-top:1px solid var(--line);padding-top:10px;white-space:pre-line}
   .note{font-size:12px;color:#6b7280;margin-top:6px}
   #sheet.narrow{padding:8px;min-width:0}
@@ -67,6 +70,7 @@
   .seg button.on{background:#fff;color:var(--main);font-weight:bold}
   [dir=ltr] th,[dir=ltr] td{text-align:left}
   [dir=ltr] .totals{margin-left:auto;margin-right:0}
+  #sigCanvas{width:100%;height:auto;aspect-ratio:600/260;border:1px dashed #9ca3af;border-radius:8px;touch-action:none;background:#fff;cursor:crosshair}
   #pvBar{position:fixed;top:0;left:0;right:0;background:#111827;padding:10px;display:none;gap:8px;justify-content:center;z-index:40}
   body.preview #pvBar{display:flex}
   body.preview header.top,body.preview .panel{display:none!important}
@@ -111,7 +115,6 @@
     header.top,.noprint,.panel{display:none!important}
     .wrap{padding:0;display:block}
     #sheet{border:0;padding:0;min-width:0}
-    .x{display:none!important}
     @page{size:A4;margin:14mm}
   }
 </style>
@@ -204,6 +207,10 @@
       <div><span id="vTaxLbl">الضريبة</span><span id="vTax"></span></div>
       <div class="grand"><span>الإجمالي النهائي</span><span id="vTotal"></span></div>
     </div>
+    <div id="vSigWrap" class="sigwrap">
+      <img id="vSig" alt="">
+      <div class="sigline">توقيع المحل</div>
+    </div>
     <div class="foot" id="vFoot"></div>
   </div>
 </div>
@@ -271,6 +278,7 @@
     </table>
   </div>
 </div>
+
 <!-- تبويب المشتركين (لمدير المنصة فقط) -->
 <div id="tab-subs" class="wrap hidden">
   <div class="panel">
@@ -281,11 +289,13 @@
       <tbody id="subsBody"></tbody>
     </table>
     <div style="margin-top:10px"><button class="btn gray sm" id="subsRefresh">🔄 تحديث</button></div>
-        <h3>💳 رقم الدفع</h3>
+
+    <h3>💳 رقم الدفع</h3>
     <div class="row">
       <div><input id="payNumInput" placeholder="رقم الحساب أو المحفظة"></div>
       <div class="fit"><button class="btn sm" id="payNumSave">حفظ</button></div>
     </div>
+
     <h3>📩 طلبات التفعيل</h3>
     <table>
       <thead><tr><th>المحل</th><th>التاريخ</th><th>الملاحظة</th><th>لقطة الشاشة</th><th>الحالة</th><th></th></tr></thead>
@@ -293,6 +303,7 @@
     </table>
   </div>
 </div>
+
 <!-- تبويب الأدمن (للمالك فقط) -->
 <div id="tab-admin" class="wrap hidden">
   <div class="panel">
@@ -305,12 +316,25 @@
       <div><label>العملة</label><input id="sCurrency"></div>
       <div><label>لون الفاتورة</label><input id="sColor" type="color"></div>
     </div>
+
     <label>اللوجو</label>
     <input id="sLogo" type="file" accept="image/*">
     <div style="margin-top:8px"><img id="logoPrev" style="max-height:70px" alt=""> <button class="btn red sm" id="logoDel">حذف اللوجو</button></div>
+
+    <h2 style="margin-top:20px">✍️ توقيع المحل</h2>
+    <div class="note">ارسم توقيعك بالإصبع أو الماوس، أو ارفع صورة توقيع. يظهر أسفل الفاتورة.</div>
+    <div style="margin-top:8px"><img id="sigPrev" style="max-height:80px;border:1px solid var(--line);display:none" alt=""></div>
+    <div class="row" style="margin-top:8px;flex-wrap:wrap">
+      <button class="btn" id="sigDraw">✏️ ارسم التوقيع</button>
+      <button class="btn gray" id="sigUpload">📁 ارفع صورة</button>
+      <button class="btn red sm" id="sigDel">حذف التوقيع</button>
+    </div>
+    <input id="sSigFile" type="file" accept="image/*" class="hidden">
+
     <h2 style="margin-top:20px">خلفية الفاتورة (علامة مائية)</h2>
     <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="sWmOn" style="width:auto"> إظهار الخلفية بالحروف</label>
-    <label>نص الخلفية</label><input id="sWmText" maxlength="12" placeholder="ESG">
+    <label>نص الخلفية</label><input id="sWmText" maxlength="12" placeholder="مثال: الاسم المختصر">
+
     <h2 style="margin-top:20px">نموذج الصفحة للطباعة</h2>
     <div class="note">ارفع صورة ورقة جاهزة (ترويسة المحل أو تصميم الصفحة) لتُطبع الفاتورة فوقها. تعمل مع ورقة A4.</div>
     <input id="sTpl" type="file" accept="image/*">
@@ -351,6 +375,7 @@
   </div>
 </div>
 
+<!-- تسجيل الدخول -->
 <div id="loginBox" class="modal noprint"><div class="mbox" style="width:320px">
   <h2>🔐 تسجيل الدخول</h2>
   <label>رقم الهاتف</label><input id="loginPhone" type="tel" inputmode="tel" placeholder="مثال: 36332213" autocomplete="username">
@@ -359,17 +384,8 @@
   <div style="margin-top:8px;text-align:center"><a href="#" id="showSignupBtn" style="color:#2563eb;font-size:14px">ليس لديك حساب؟ إنشاء حساب</a></div>
   <div id="loginErr" class="note" style="color:#dc2626"></div>
 </div></div>
-<div id="expiredBox" class="modal hidden noprint"><div class="mbox" style="width:340px">
-  <h2>⏳ انتهت فترة الاشتراك</h2>
-  <div class="note" style="font-size:14px;color:#111827">لمواصلة استخدام البرنامج، ادفع الاشتراك ثم ارفع لقطة شاشة للتحويل هنا.</div>
-<div style="margin-top:10px;padding:10px;background:#f9fafb;border-radius:8px;font-size:14px">رقم الدفع: <b id="payNumber">—</b></div>  <label>لقطة شاشة للتحويل</label>
-  <input id="payFile" type="file" accept="image/*">
-  <label>ملاحظة (اختياري)</label>
-  <input id="payNote" placeholder="مثال: حولت من بنكيلي">
-  <div style="margin-top:12px"><button class="btn green" id="paySend" style="width:100%">إرسال الطلب</button></div>
-  <div style="margin-top:8px;text-align:center"><a href="#" id="payLogout" style="color:#6b7280;font-size:14px">تسجيل الخروج</a></div>
-  <div id="payErr" class="note" style="color:#dc2626"></div>
-</div></div>
+
+<!-- إنشاء حساب تاجر -->
 <div id="signupBox" class="modal hidden noprint"><div class="mbox" style="width:320px">
   <h2>📝 إنشاء حساب تاجر</h2>
   <label>اسم المحل</label><input id="suShop" placeholder="مثال: محل الأمل">
@@ -378,6 +394,31 @@
   <div style="margin-top:12px"><button class="btn" id="suBtn" style="width:100%">إنشاء الحساب</button></div>
   <div style="margin-top:8px;text-align:center"><a href="#" id="suCancel" style="color:#6b7280;font-size:14px">رجوع لتسجيل الدخول</a></div>
   <div id="suErr" class="note" style="color:#dc2626"></div>
+</div></div>
+
+<!-- انتهاء الاشتراك -->
+<div id="expiredBox" class="modal hidden noprint"><div class="mbox" style="width:340px">
+  <h2>⏳ انتهت فترة الاشتراك</h2>
+  <div class="note" style="font-size:14px;color:#111827">لمواصلة استخدام البرنامج، ادفع الاشتراك ثم ارفع لقطة شاشة للتحويل هنا.</div>
+  <div style="margin-top:10px;padding:10px;background:#f9fafb;border-radius:8px;font-size:14px">رقم الدفع: <b id="payNumber">—</b></div>
+  <label>لقطة شاشة للتحويل</label>
+  <input id="payFile" type="file" accept="image/*">
+  <label>ملاحظة (اختياري)</label>
+  <input id="payNote" placeholder="مثال: حولت من بنكيلي">
+  <div style="margin-top:12px"><button class="btn green" id="paySend" style="width:100%">إرسال الطلب</button></div>
+  <div style="margin-top:8px;text-align:center"><a href="#" id="payLogout" style="color:#6b7280;font-size:14px">تسجيل الخروج</a></div>
+  <div id="payErr" class="note" style="color:#dc2626"></div>
+</div></div>
+
+<!-- رسم التوقيع -->
+<div id="sigBox" class="modal hidden noprint"><div class="mbox" style="width:min(640px,94vw)">
+  <h2>✍️ ارسم توقيعك</h2>
+  <canvas id="sigCanvas" width="600" height="260"></canvas>
+  <div class="row" style="margin-top:10px">
+    <button class="btn gray" id="sigClear">مسح</button>
+    <button class="btn green" id="sigSave">حفظ التوقيع</button>
+    <button class="btn gray" id="sigCancel">إلغاء</button>
+  </div>
 </div></div>
 
 <div id="pvBar" class="noprint"><button class="btn" id="pvPrint">🖨️ طباعة</button><button class="btn green" id="pvWa">📲 مشاركة واتساب</button><button class="btn gray" id="pvClose">✖ إغلاق المعاينة</button></div>
@@ -413,10 +454,10 @@ const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsI
 const sb = window.supabase.createClient(SUPA_URL, SUPA_KEY);
 
 const DEF = {
-  settings:{company:'اسم الشركة',info:'العنوان\nالهاتف',footer:'شكرا لتعاملكم معنا',currency:'MRU',color:'#1d4ed8',logo:'',pin:'1234',tpl:'',tplHide:true,tplTop:50,tplBottom:25,tplSide:15,footerFr:'Merci pour votre confiance',wmOn:false,wmText:''}
+  settings:{company:'اسم الشركة',info:'العنوان\nالهاتف',footer:'شكرا لتعاملكم معنا',currency:'MRU',color:'#1d4ed8',logo:'',sig:'',pin:'1234',tpl:'',tplHide:true,tplTop:50,tplBottom:25,tplSide:15,footerFr:'Merci pour votre confiance',wmOn:false,wmText:''}
 };
 let db = { products:[], settings:Object.assign({}, DEF.settings), counter:1, lang:'ar', paper:'a4' };
-let isOwner = false;
+let isOwner = false, isPlatformAdmin = false, adminOK = false, pendingTab = null;
 const PREF_KEY = 'invoicePrefs';
 try { const pr = JSON.parse(localStorage.getItem(PREF_KEY) || '{}'); if(pr.lang) db.lang = pr.lang; if(pr.paper) db.paper = pr.paper; } catch(e){}
 const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify({lang:db.lang, paper:db.paper})); } catch(e){} };
@@ -455,7 +496,7 @@ async function loadAll(){
 }
 
 // ===== الترجمة الفرنسية =====
-const FR = {"انتهى العرض المجاني، يرجى شراء استضافة":"L'offre gratuite est terminée, veuillez acheter un hébergement","الإعدادات (أدمن)":"Paramètres (admin)","🔐 تسجيل الدخول": "🔐 Connexion", "رقم الهاتف": "Numéro de téléphone", "كلمة السر": "Mot de passe", "مثال: 36332213": "Exemple : 36332213", "بيانات الدخول غير صحيحة": "Identifiants incorrects", "الفواتير المحفوظة": "Factures enregistrées", "العميل": "Client", "فتح": "Ouvrir", "خروج": "Déconnexion", "لا توجد فواتير محفوظة": "Aucune facture enregistrée", "تعذر الحفظ": "Échec de l'enregistrement", "تم حفظ الفاتورة ✔": "Facture enregistrée ✔", "حذف هذه الفاتورة؟": "Supprimer cette facture ?","👁️ معاينة":"👁️ Aperçu","🖨️ طباعة":"🖨️ Imprimer","✖ إغلاق المعاينة":"✖ Fermer l'aperçu","رقم العميل":"Téléphone du client","الهاتف":"Téléphone","رقم العميل:":"Tél. client :","🧾 برنامج الفواتير": "🧾 Logiciel de facturation", "الفاتورة": "Facture", "المواد والأسعار": "Articles et prix", "بيانات الفاتورة": "Informations de la facture", "اسم العميل": "Nom du client", "التاريخ": "Date", "إضافة مادة": "Ajouter un article", "اختر مادة من القائمة": "Choisir un article dans la liste", "اكتب اسم المادة": "Saisir le nom de l'article", "مثال: خدمة توصيل": "Exemple : Service de livraison", "احفظ هذه المادة في قائمة المواد": "Enregistrer cet article dans la liste", "الكمية": "Quantité", "السعر": "Prix", "+ إضافة": "+ Ajouter", "بنود الفاتورة": "Lignes de la facture", "المادة": "Article", "الإجمالي": "Montant", "الخصم (مبلغ)": "Remise (montant)", "الضريبة %": "Taxe %", "🖨️ طباعة / حفظ PDF": "🖨️ Imprimer / Enregistrer en PDF", "فاتورة جديدة": "Nouvelle facture", "فاتورة رقم:": "Facture N° :", "العميل:": "Client :", "المجموع": "Sous-total", "الخصم": "Remise", "الضريبة": "Taxe", "الإجمالي النهائي": "Total", "إضافة مادة جديدة": "Ajouter un nouvel article", "اسم المادة": "Nom de l'article", "قائمة المواد": "Liste des articles", "إعدادات الفاتورة (الأدمن)": "Paramètres de la facture (admin)", "اسم الشركة / المحل": "Nom de l'entreprise / magasin", "العملة": "Devise", "لون الفاتورة": "Couleur de la facture", "اللوجو": "Logo", "حذف اللوجو": "Supprimer le logo", "حفظ الإعدادات": "Enregistrer les paramètres", "🔒 رمز الأدمن": "🔒 Code admin", "دخول": "Entrer", "إلغاء": "Annuler", "نعم": "Oui", "— اختر مادة —": "— Choisir un article —", "✍️ كتابة مادة يدويا...": "✍️ Saisir un article manuellement...", "حذف": "Suppr.", "لا توجد بنود": "Aucune ligne", "تم الحفظ ✔": "Enregistré ✔", "تم حفظ اللوجو ✔": "Logo enregistré ✔", "تم حذف اللوجو": "Logo supprimé", "حذف هذه المادة؟": "Supprimer cet article ?", "بدء فاتورة جديدة؟ سيتم مسح البنود الحالية.": "Nouvelle facture ? Les lignes actuelles seront effacées.", "📊 تقارير الإيرادات": "📊 Rapports de revenus", "اليوم": "Aujourd'hui", "هذا الشهر": "Ce mois-ci", "عرض": "Afficher", "إجمالي الفترة": "Total de la période", "الإيرادات حسب اليوم": "Revenus par jour", "الإيرادات حسب البائع": "Revenus par vendeur", "عدد الفواتير": "Nb de factures", "الإيراد": "Revenu", "البائع": "Vendeur", "👷 العمال": "👷 Employés", "+ إضافة عامل": "+ Ajouter un employé", "حسابك موقوف، راجع صاحب المحل": "Votre compte est suspendu, contactez le propriétaire"};
+const FR = {"انتهى العرض المجاني، يرجى شراء استضافة":"L'offre gratuite est terminée, veuillez acheter un hébergement","الإعدادات (أدمن)":"Paramètres (admin)","🔐 تسجيل الدخول": "🔐 Connexion", "رقم الهاتف": "Numéro de téléphone", "كلمة السر": "Mot de passe", "مثال: 36332213": "Exemple : 36332213", "بيانات الدخول غير صحيحة": "Identifiants incorrects", "الفواتير المحفوظة": "Factures enregistrées", "العميل": "Client", "فتح": "Ouvrir", "خروج": "Déconnexion", "لا توجد فواتير محفوظة": "Aucune facture enregistrée", "تعذر الحفظ": "Échec de l'enregistrement", "تم حفظ الفاتورة ✔": "Facture enregistrée ✔", "حذف هذه الفاتورة؟": "Supprimer cette facture ?","👁️ معاينة":"👁️ Aperçu","🖨️ طباعة":"🖨️ Imprimer","✖ إغلاق المعاينة":"✖ Fermer l'aperçu","رقم العميل":"Téléphone du client","الهاتف":"Téléphone","رقم العميل:":"Tél. client :","🧾 برنامج الفواتير": "🧾 Logiciel de facturation", "الفاتورة": "Facture", "المواد والأسعار": "Articles et prix", "بيانات الفاتورة": "Informations de la facture", "اسم العميل": "Nom du client", "التاريخ": "Date", "إضافة مادة": "Ajouter un article", "اختر مادة من القائمة": "Choisir un article dans la liste", "اكتب اسم المادة": "Saisir le nom de l'article", "مثال: خدمة توصيل": "Exemple : Service de livraison", "احفظ هذه المادة في قائمة المواد": "Enregistrer cet article dans la liste", "الكمية": "Quantité", "السعر": "Prix", "+ إضافة": "+ Ajouter", "بنود الفاتورة": "Lignes de la facture", "المادة": "Article", "الإجمالي": "Montant", "الخصم (مبلغ)": "Remise (montant)", "الضريبة %": "Taxe %", "🖨️ طباعة / حفظ PDF": "🖨️ Imprimer / Enregistrer en PDF", "فاتورة جديدة": "Nouvelle facture", "فاتورة رقم:": "Facture N° :", "العميل:": "Client :", "المجموع": "Sous-total", "الخصم": "Remise", "الضريبة": "Taxe", "الإجمالي النهائي": "Total", "إضافة مادة جديدة": "Ajouter un nouvel article", "اسم المادة": "Nom de l'article", "قائمة المواد": "Liste des articles", "إعدادات الفاتورة (الأدمن)": "Paramètres de la facture (admin)", "اسم الشركة / المحل": "Nom de l'entreprise / magasin", "العملة": "Devise", "لون الفاتورة": "Couleur de la facture", "اللوجو": "Logo", "حذف اللوجو": "Supprimer le logo", "حفظ الإعدادات": "Enregistrer les paramètres", "🔒 رمز الأدمن": "🔒 Code admin", "دخول": "Entrer", "إلغاء": "Annuler", "نعم": "Oui", "— اختر مادة —": "— Choisir un article —", "✍️ كتابة مادة يدويا...": "✍️ Saisir un article manuellement...", "حذف": "Suppr.", "لا توجد بنود": "Aucune ligne", "تم الحفظ ✔": "Enregistré ✔", "تم حفظ اللوجو ✔": "Logo enregistré ✔", "تم حذف اللوجو": "Logo supprimé", "حذف هذه المادة؟": "Supprimer cet article ?", "بدء فاتورة جديدة؟ سيتم مسح البنود الحالية.": "Nouvelle facture ? Les lignes actuelles seront effacées.", "📊 تقارير الإيرادات": "📊 Rapports de revenus", "اليوم": "Aujourd'hui", "هذا الشهر": "Ce mois-ci", "عرض": "Afficher", "إجمالي الفترة": "Total de la période", "الإيرادات حسب اليوم": "Revenus par jour", "الإيرادات حسب البائع": "Revenus par vendeur", "عدد الفواتير": "Nb de factures", "الإيراد": "Revenu", "البائع": "Vendeur", "👷 العمال": "👷 Employés", "+ إضافة عامل": "+ Ajouter un employé", "حسابك موقوف، راجع صاحب المحل": "Votre compte est suspendu, contactez le propriétaire", "توقيع المحل": "Signature du magasin", "✍️ توقيع المحل": "✍️ Signature du magasin", "✏️ ارسم التوقيع": "✏️ Dessiner la signature", "📁 ارفع صورة": "📁 Importer une image", "حذف التوقيع": "Supprimer la signature", "حفظ التوقيع": "Enregistrer la signature", "مسح": "Effacer"};
 const T = k => (db && db.lang === 'fr' && FR[k]) || k;
 function applyLang(){
   const fr = db.lang === 'fr';
@@ -481,14 +522,33 @@ function applyLang(){
 let lines = [];
 
 // ===== التبويبات =====
-let adminOK = false, pendingTab = null;
-  let isPlatformAdmin = false;
+function showTab(b){
+  const t = b.dataset.tab;
+  if (t === 'admin') loadSettingsForm(); else adminOK = false;
+  if (t === 'history') loadHistory();
+  if (t === 'reports') openReports();
+  if (t === 'subs') loadSubs();
+  document.querySelectorAll('.tab[data-tab]').forEach(x => x.classList.toggle('active', x === b));
+  ['invoice','products','history','reports','admin','subs'].forEach(n => $('tab-'+n).classList.toggle('hidden', n !== t));
+}
+document.querySelectorAll('.tab[data-tab]').forEach(b => b.onclick = () => {
+  if (b.dataset.tab === 'admin' && !adminOK) {
+    pendingTab = b; $('pinInput').value = ''; $('pinBox').classList.remove('hidden'); $('pinInput').focus(); return;
+  }
+  showTab(b);
+});
+$('pinOk').onclick = () => {
+  if ($('pinInput').value === db.settings.pin) { adminOK = true; $('pinBox').classList.add('hidden'); showTab(pendingTab); }
+  else toast(T('الرمز غير صحيح'));
+};
+$('pinCancel').onclick = () => $('pinBox').classList.add('hidden');
+$('pinInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('pinOk').click(); });
+
+// ===== المشتركين (مدير المنصة) =====
 async function loadSubs(){
   if (!isPlatformAdmin) return;
   const { data, error } = await sb.rpc('admin_list_merchants');
   if (error) return toast('تعذر تحميل المشتركين');
-    loadPayNumInput();
-  loadRequests();
   const totalRev = (data||[]).reduce((a,r)=>a+Number(r.revenue||0),0);
   const totalInv = (data||[]).reduce((a,r)=>a+Number(r.invoices_count||0),0);
   $('subsTotals').textContent = 'عدد المحلات: ' + (data||[]).length + ' | إجمالي الفواتير: ' + totalInv + ' | إجمالي الإيراد: ' + fmt(totalRev) + ' ' + db.settings.currency;
@@ -501,9 +561,12 @@ async function loadSubs(){
     <td>${r.last_invoice ? esc(String(r.last_invoice).slice(0,10)) : '—'}</td>
     <td>${r.staff_count}</td></tr>`).join('')
     || '<tr><td colspan="7" style="text-align:center;color:#9ca3af">لا يوجد مشتركين بعد</td></tr>';
+  loadPayNumInput();
+  loadRequests();
 }
 $('subsRefresh').onclick = loadSubs;
-  async function loadPayNumInput(){
+
+async function loadPayNumInput(){
   const { data } = await sb.from('platform_settings').select('value').eq('key','payment_number').maybeSingle();
   $('payNumInput').value = data ? (data.value || '') : '';
 }
@@ -512,7 +575,8 @@ $('payNumSave').onclick = async () => {
   if (error) return toast('تعذر الحفظ');
   toast('تم حفظ رقم الدفع ✔');
 };
-  async function loadRequests(){
+
+async function loadRequests(){
   const { data, error } = await sb.from('payment_requests').select('id,user_id,note,screenshot_url,status,created_at').order('created_at',{ascending:false}).limit(100);
   if (error) return;
   $('reqBody').innerHTML = (data||[]).map(r => `<tr>
@@ -534,26 +598,6 @@ window.activateSub = async (userId, reqId) => {
   if (error) return toast('تعذر التفعيل: ' + error.message);
   toast('تم التفعيل 30 يوم ✔'); loadRequests();
 };
-function showTab(b){
-  const t = b.dataset.tab;
-  if (t === 'admin') loadSettingsForm(); else adminOK = false;
-  if (t === 'history') loadHistory();
-  if (t === 'reports') openReports();
-    if (t === 'subs') loadSubs();
-  document.querySelectorAll('.tab[data-tab]').forEach(x => x.classList.toggle('active', x === b));
-  ['invoice','products','history','reports','admin','subs'].forEach(n => $('tab-'+n).classList.toggle('hidden', n !== t));}
-document.querySelectorAll('.tab[data-tab]').forEach(b => b.onclick = () => {
-  if (b.dataset.tab === 'admin' && !adminOK) {
-    pendingTab = b; $('pinInput').value = ''; $('pinBox').classList.remove('hidden'); $('pinInput').focus(); return;
-  }
-  showTab(b);
-});
-$('pinOk').onclick = () => {
-  if ($('pinInput').value === db.settings.pin) { adminOK = true; $('pinBox').classList.add('hidden'); showTab(pendingTab); }
-  else toast(T('الرمز غير صحيح'));
-};
-$('pinCancel').onclick = () => $('pinBox').classList.add('hidden');
-$('pinInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('pinOk').click(); });
 
 // ===== المواد =====
 function renderProducts(){
@@ -721,9 +765,12 @@ function render(){
   $('vTax').textContent = fmt(tax)+cur;
   $('vTotal').textContent = fmt(total)+cur;
   $('vFoot').textContent = (db.lang==='fr' && s.footerFr) ? s.footerFr : s.footer;
+  if (s.sig) { $('vSig').src = s.sig; $('vSigWrap').style.display = 'block'; }
+  else { $('vSigWrap').style.display = 'none'; }
 }
 ['customer','cphone','idate','discount','taxRate'].forEach(id => $(id).addEventListener('input', render));
 
+// ===== حفظ الفاتورة =====
 let curInvoiceId = null;
 async function saveInvoice(){
   const c = calc();
@@ -750,7 +797,7 @@ async function saveInvoice(){
   render();
   return true;
 }
-  $('saveBtn').onclick = async () => {
+$('saveBtn').onclick = async () => {
   if(!lines.length) return alert('أضف مادة واحدة على الأقل');
   if(await saveInvoice()) toast('تم حفظ الفاتورة ✔');
 };
@@ -828,6 +875,9 @@ async function loadHistory(){
   $('histBody').innerHTML = (data||[]).map(r => `<tr><td>${String(r.number).padStart(4,'0')}</td><td>${esc(r.customer||'—')}${r.customer_phone ? '<br><small>'+esc(r.customer_phone)+'</small>' : ''}</td><td>${esc(r.invoice_date||'')}</td><td>${fmt(Number(r.total))}</td><td><button class="btn sm" onclick="openInvoice(${r.id})">${T('فتح')}</button> <button class="btn red sm" onclick="delInvoice(${r.id})">${T('حذف')}</button></td></tr>`).join('')
     || '<tr><td colspan="5" style="text-align:center;color:#9ca3af">'+T('لا توجد فواتير محفوظة')+'</td></tr>';
 }
+$('histSearch').addEventListener('input', () => { clearTimeout(histTimer); histTimer = setTimeout(loadHistory, 300); });
+let histTimer;
+
 window.openInvoice = async id => {
   const [a, b] = await Promise.all([
     sb.from('invoices').select('*').eq('id', id).single(),
@@ -886,9 +936,12 @@ function markReportBtn(id){
 $('rToday').onclick = () => { $('rFrom').value = todayISO(); $('rTo').value = todayISO(); markReportBtn('rToday'); loadReports(); };
 $('rMonth').onclick = () => { $('rFrom').value = monthStartISO(); $('rTo').value = todayISO(); markReportBtn('rMonth'); loadReports(); };
 $('rShow').onclick = () => { markReportBtn('rShow'); loadReports(); };
-  $('rShow').onclick = loadReports;
 
 // ===== الإعدادات =====
+function refreshSigPrev(){
+  $('sigPrev').src = db.settings.sig || '';
+  $('sigPrev').style.display = db.settings.sig ? '' : 'none';
+}
 function loadSettingsForm(){
   const s = db.settings;
   $('sCompany').value=s.company; $('sInfo').value=s.info; $('sFooter').value=s.footer; $('sFooterFr').value=s.footerFr||'';
@@ -897,6 +950,7 @@ function loadSettingsForm(){
   $('sWmOn').checked=!!s.wmOn; $('sWmText').value=s.wmText||'';
   $('tplPrev').src=s.tpl||''; $('tplPrev').style.display = s.tpl ? '' : 'none';
   $('sTplHide').checked=!!s.tplHide; $('sTplTop').value=s.tplTop; $('sTplBottom').value=s.tplBottom; $('sTplSide').value=s.tplSide;
+  refreshSigPrev();
   loadStaff();
 }
 $('sLogo').onchange = e => {
@@ -918,6 +972,61 @@ $('sLogo').onchange = e => {
   r.readAsDataURL(f);
 };
 $('logoDel').onclick = () => { db.settings.logo=''; $('logoPrev').style.display='none'; $('sLogo').value=''; save(); render(); toast(T('تم حذف اللوجو')); };
+
+// ===== التوقيع =====
+const sigCanvas = $('sigCanvas');
+let sigDrawing = false, sigLast = null;
+function sigPos(e){
+  const r = sigCanvas.getBoundingClientRect();
+  return { x: (e.clientX - r.left) * sigCanvas.width / r.width, y: (e.clientY - r.top) * sigCanvas.height / r.height };
+}
+function sigClearCanvas(){
+  sigCanvas.getContext('2d').clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+}
+sigCanvas.addEventListener('pointerdown', e => { sigDrawing = true; sigLast = sigPos(e); sigCanvas.setPointerCapture(e.pointerId); });
+sigCanvas.addEventListener('pointermove', e => {
+  if (!sigDrawing) return;
+  const p = sigPos(e), x = sigCanvas.getContext('2d');
+  x.strokeStyle = '#111827'; x.lineWidth = 4; x.lineCap = 'round';
+  x.beginPath(); x.moveTo(sigLast.x, sigLast.y); x.lineTo(p.x, p.y); x.stroke();
+  sigLast = p;
+});
+['pointerup','pointercancel'].forEach(ev => sigCanvas.addEventListener(ev, () => { sigDrawing = false; }));
+$('sigDraw').onclick = () => { sigClearCanvas(); $('sigBox').classList.remove('hidden'); };
+$('sigClear').onclick = sigClearCanvas;
+$('sigCancel').onclick = () => $('sigBox').classList.add('hidden');
+$('sigSave').onclick = () => {
+  const out = document.createElement('canvas');
+  out.width = sigCanvas.width; out.height = sigCanvas.height;
+  const x = out.getContext('2d');
+  x.fillStyle = '#ffffff'; x.fillRect(0, 0, out.width, out.height);
+  x.drawImage(sigCanvas, 0, 0);
+  db.settings.sig = out.toDataURL('image/png');
+  $('sigBox').classList.add('hidden');
+  refreshSigPrev(); save(); render(); toast('تم حفظ التوقيع ✔');
+};
+$('sigUpload').onclick = () => $('sSigFile').click();
+$('sSigFile').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 500 / img.width), c = document.createElement('canvas');
+      c.width = img.width * k; c.height = img.height * k;
+      const g = c.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height);
+      g.drawImage(img, 0, 0, c.width, c.height);
+      db.settings.sig = c.toDataURL('image/png');
+      refreshSigPrev(); save(); render(); toast('تم حفظ التوقيع ✔');
+    };
+    img.onerror = () => toast('تعذر قراءة الصورة، جرّب صورة أخرى');
+    img.src = r.result;
+  };
+  r.readAsDataURL(f);
+  e.target.value = '';
+};
+$('sigDel').onclick = () => { db.settings.sig = ''; refreshSigPrev(); save(); render(); toast('تم حذف التوقيع'); };
+
 $('sTpl').onchange = e => {
   const f = e.target.files[0]; if(!f) return;
   const r = new FileReader();
@@ -1073,9 +1182,41 @@ $('pvClose').onclick = () => setPreview(false);
 $('pvPrint').onclick = () => $('printBtn').click();
 document.addEventListener('keydown', e => { if(e.key === 'Escape') setPreview(false); });
 window.addEventListener('resize', fitSheet);
-let histTimer;
-$('histSearch').addEventListener('input', () => { clearTimeout(histTimer); histTimer = setTimeout(loadHistory, 300); });
 $('langSel').onchange = () => { db.lang = $('langSel').value; savePrefs(); applyLang(); renderProducts(); render(); };
+
+// ===== الاشتراك =====
+async function checkSubscription(){
+  const { data, error } = await sb.rpc('owner_is_active');
+  return !error && data === true;
+}
+async function loadPaymentNumber(){
+  const { data } = await sb.from('platform_settings').select('value').eq('key','payment_number').maybeSingle();
+  $('payNumber').textContent = (data && data.value) ? data.value : 'غير متوفر حالياً، تواصل مع الدعم';
+}
+async function sendPaymentRequest(){
+  $('payErr').textContent = '';
+  const { data:{ session } } = await sb.auth.getSession();
+  if (!session) return;
+  const file = $('payFile').files[0];
+  let url = null;
+  if (file) {
+    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+    const path = session.user.id + '/' + Date.now() + '.' + ext;
+    const up = await sb.storage.from('payment-proofs').upload(path, file, { upsert: false });
+    if (up.error) { $('payErr').textContent = 'تعذر رفع الصورة: ' + up.error.message; return; }
+    url = path;
+  }
+  const { data: ownerId, error: oe } = await sb.rpc('my_owner_id');
+  if (oe) { $('payErr').textContent = 'تعذر إرسال الطلب: ' + oe.message; return; }
+  const { error } = await sb.from('payment_requests').insert({
+    user_id: ownerId, note: $('payNote').value.trim() || null, screenshot_url: url
+  });
+  if (error) { $('payErr').textContent = 'تعذر إرسال الطلب: ' + error.message; return; }
+  $('payFile').value = ''; $('payNote').value = '';
+  toast('تم إرسال الطلب، بيتم التفعيل قريباً ✔');
+}
+$('paySend').onclick = sendPaymentRequest;
+$('payLogout').onclick = async e => { e.preventDefault(); await sb.auth.signOut(); location.reload(); };
 
 // ===== تسجيل الدخول =====
 const phoneToEmail = ph => {
@@ -1109,7 +1250,6 @@ async function enterApp(){
   const { data:{ user } } = await sb.auth.getUser();
   if (!user) return;
   const { data: me } = await sb.from('staff').select('active').eq('user_id', user.id).maybeSingle();
-    const { data: ownerRow } = await sb.rpc('my_owner_id');
   if (me && me.active === false) {
     await sb.auth.signOut();
     $('loginErr').textContent = 'حسابك موقوف، راجع صاحب المحل';
@@ -1117,19 +1257,22 @@ async function enterApp(){
   }
   const r = await sb.rpc('am_i_admin');
   isOwner = !r.error && r.data === true;
+  const pr = await sb.rpc('is_platform_admin');
+  isPlatformAdmin = !pr.error && pr.data === true;
+
   startWatch();
   document.body.classList.remove('locked');
   $('loginBox').classList.add('hidden');
   $('signupBox').classList.add('hidden');
   document.querySelector('.tab[data-tab="admin"]').style.display = isOwner ? '' : 'none';
   document.querySelector('.tab[data-tab="reports"]').style.display = isOwner ? '' : 'none';
-    const pr = await sb.rpc('is_platform_admin');
-  isPlatformAdmin = !pr.error && pr.data === true;
   document.querySelector('.tab[data-tab="subs"]').style.display = isPlatformAdmin ? '' : 'none';
-    if (!isPlatformAdmin && !(await checkSubscription())) {
+
+  if (!isPlatformAdmin && !(await checkSubscription())) {
+    $('loginBox').classList.add('hidden');
     await loadPaymentNumber();
     $('expiredBox').classList.remove('hidden');
-      return;
+    return;
   }
   await loadAll();
 }
@@ -1161,46 +1304,6 @@ $('suBtn').onclick = async () => {
     $('suErr').textContent = 'تم إنشاء الحساب، سجّل الدخول الآن';
   }
 };
-  async function loadPaymentNumber(){
-  const { data } = await sb.from('platform_settings').select('value').eq('key','payment_number').maybeSingle();
-  $('payNumber').textContent = (data && data.value) ? data.value : 'غير متوفر حالياً، تواصل مع الدعم';
-}
-  async function checkSubscription(){
-  const { data, error } = await sb.rpc('owner_is_active');
-  return !error && data === true;
-}
-async function sendPaymentRequest(){
-  $('payErr').textContent = '';
-  const { data:{ session } } = await sb.auth.getSession();
-  if (!session) return;
-  const file = $('payFile').files[0];
-  let url = null;
-  if (file) {
-    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
-    const path = session.user.id + '/' + Date.now() + '.' + ext;
-    const up = await sb.storage.from('payment-proofs').upload(path, file, { upsert: false });
-    if (up.error) { $('payErr').textContent = 'تعذر رفع الصورة: ' + up.error.message; return; }
-    url = path;
-  }
-  const { data: ownerId, error: oe } = await sb.rpc('my_owner_id');
-  if (oe) { $('payErr').textContent = 'تعذر إرسال الطلب: ' + oe.message; return; }
-  const { error } = await sb.from('payment_requests').insert({
-    user_id: ownerId, note: $('payNote').value.trim() || null, screenshot_url: url
-  });
-  if (error) { $('payErr').textContent = 'تعذر إرسال الطلب: ' + error.message; return; }
-  $('payFile').value = ''; $('payNote').value = '';
-  toast('تم إرسال الطلب، بيتم التفعيل قريباً ✔');
-}
-  }
-  const { error } = await sb.from('payment_requests').insert({
-    user_id: session.user.id, note: $('payNote').value.trim() || null, screenshot_url: url
-  });
-  if (error) { $('payErr').textContent = 'تعذر إرسال الطلب: ' + error.message; return; }
-  $('payFile').value = ''; $('payNote').value = '';
-  toast('تم إرسال الطلب، بيتم التفعيل قريباً ✔');
-}
-$('paySend').onclick = sendPaymentRequest;
-$('payLogout').onclick = async e => { e.preventDefault(); await sb.auth.signOut(); location.reload(); };
 $('logoutBtn').onclick = async () => { await sb.auth.signOut(); location.reload(); };
 (async () => {
   const { data } = await sb.auth.getSession();
