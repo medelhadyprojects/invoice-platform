@@ -1305,8 +1305,7 @@ $('suBtn').onclick = async () => {
   if (data.session) {
     const { error: e2 } = await sb.from('merchants').insert({ user_id: data.user.id, shop_name: shop });
     if (e2) { $('suErr').textContent = 'تم إنشاء الحساب لكن تعذر حفظ بيانات المحل: ' + e2.message; return; }
-    enterApp();
-  } else {
+    showTrialPopup();  } else {
     $('suErr').textContent = 'تم إنشاء الحساب، سجّل الدخول الآن';
   }
 };
