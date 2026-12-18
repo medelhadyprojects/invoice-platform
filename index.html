@@ -1116,6 +1116,10 @@ $('suBtn').onclick = async () => {
     $('suErr').textContent = 'تم إنشاء الحساب، سجّل الدخول الآن';
   }
 };
+  async function loadPaymentNumber(){
+  const { data } = await sb.from('platform_settings').select('value').eq('key','payment_number').maybeSingle();
+  $('payNumber').textContent = (data && data.value) ? data.value : 'غير متوفر حالياً، تواصل مع الدعم';
+}
   async function checkSubscription(){
   const { data, error } = await sb.rpc('owner_is_active');
   return !error && data === true;
