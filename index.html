@@ -1083,6 +1083,10 @@ async function enterApp(){
     const pr = await sb.rpc('is_platform_admin');
   isPlatformAdmin = !pr.error && pr.data === true;
   document.querySelector('.tab[data-tab="subs"]').style.display = isPlatformAdmin ? '' : 'none';
+    if (!isPlatformAdmin && !(await checkSubscription())) {
+    $('expiredBox').classList.remove('hidden');
+    return;
+  }
   await loadAll();
 }
 $('loginBtn').onclick = async () => {
