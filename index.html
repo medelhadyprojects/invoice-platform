@@ -1113,6 +1113,32 @@ $('suBtn').onclick = async () => {
     $('suErr').textContent = 'تم إنشاء الحساب، سجّل الدخول الآن';
   }
 };
+  async function checkSubscription(){
+  const { data, error } = await sb.rpc('owner_is_active');
+  return !error && data === true;
+}
+async function sendPaymentRequest(){
+  $('payErr').textContent = '';
+  const { data:{ session } } = await sb.auth.getSession();
+  if (!session) return;
+  const file = $('payFile').files[0];
+  let url = null;
+  if (file) {
+    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+    const path = session.user.id + '/' + Date.now() + '.' + ext;
+    const up = await sb.storage.from('payment-proofs').upload(path, file, { upsert: false });
+    if (up.error) { $('payErr').textContent = 'تعذر رفع الصورة: ' + up.error.message; return; }
+    url = path;
+  }
+  const { error } = await sb.from('payment_requests').insert({
+    user_id: session.user.id, note: $('payNote').value.trim() || null, screenshot_url: url
+  });
+  if (error) { $('payErr').textContent = 'تعذر إرسال الطلب: ' + error.message; return; }
+  $('payFile').value = ''; $('payNote').value = '';
+  toast('تم إرسال الطلب، بيتم التفعيل قريباً ✔');
+}
+$('paySend').onclick = sendPaymentRequest;
+$('payLogout').onclick = async e => { e.preventDefault(); await sb.auth.signOut(); location.reload(); };
 $('logoutBtn').onclick = async () => { await sb.auth.signOut(); location.reload(); };
 (async () => {
   const { data } = await sb.auth.getSession();
