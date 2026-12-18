@@ -1182,6 +1182,16 @@ async function sendPaymentRequest(){
     if (up.error) { $('payErr').textContent = 'تعذر رفع الصورة: ' + up.error.message; return; }
     url = path;
   }
+  const { data: ownerId, error: oe } = await sb.rpc('my_owner_id');
+  if (oe) { $('payErr').textContent = 'تعذر إرسال الطلب: ' + oe.message; return; }
+  const { error } = await sb.from('payment_requests').insert({
+    user_id: ownerId, note: $('payNote').value.trim() || null, screenshot_url: url
+  });
+  if (error) { $('payErr').textContent = 'تعذر إرسال الطلب: ' + error.message; return; }
+  $('payFile').value = ''; $('payNote').value = '';
+  toast('تم إرسال الطلب، بيتم التفعيل قريباً ✔');
+}
+  }
   const { error } = await sb.from('payment_requests').insert({
     user_id: session.user.id, note: $('payNote').value.trim() || null, screenshot_url: url
   });
