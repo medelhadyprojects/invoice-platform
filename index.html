@@ -170,6 +170,7 @@
     </div>
     <select id="paperSel" class="hidden"><option value="a4">A4</option></select>
     <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn green" id="saveBtn">💾 حفظ الفاتورة</button>
       <button class="btn" id="printBtn">🖨️ طباعة / حفظ PDF</button>
       <button class="btn gray" id="previewBtn">👁️ معاينة</button>
       <button class="btn green" id="waBtn">📲 مشاركة واتساب</button>
@@ -664,6 +665,10 @@ async function saveInvoice(){
   render();
   return true;
 }
+  $('saveBtn').onclick = async () => {
+  if(!lines.length) return alert('أضف مادة واحدة على الأقل');
+  if(await saveInvoice()) toast('تم حفظ الفاتورة ✔');
+};
 $('printBtn').onclick = async () => {
   if(!lines.length) return alert('أضف مادة واحدة على الأقل');
   if(!(await saveInvoice())) return;
