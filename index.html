@@ -320,13 +320,7 @@
     <label>اللوجو</label>
     <input id="sLogo" type="file" accept="image/*">
     <div style="margin-top:8px"><img id="logoPrev" style="max-height:70px" alt=""> <button class="btn red sm" id="logoDel">حذف اللوجو</button></div>
-<div id="trialBox" class="modal hidden noprint"><div class="mbox" style="width:340px;text-align:center">
-  <div style="font-size:48px">🎉</div>
-  <h2>أهلاً بك في فواتيري</h2>
-  <div class="note" style="font-size:15px;color:#111827;margin-top:8px">عندك <b>7 أيام مجانية</b> تجرب فيها البرنامج كامل.</div>
-  <div class="note" style="font-size:13px;margin-top:6px">بعد انتهاء الأيام السبعة تحتاج تشترك لمواصلة الاستخدام.</div>
-  <div style="margin-top:14px"><button class="btn green" id="trialStart" style="width:100%">ابدأ الآن</button></div>
-</div></div>
+
     <h2 style="margin-top:20px">✍️ توقيع المحل</h2>
     <div class="note">ارسم توقيعك بالإصبع أو الماوس، أو ارفع صورة توقيع. يظهر أسفل الفاتورة.</div>
     <div style="margin-top:8px"><img id="sigPrev" style="max-height:80px;border:1px solid var(--line);display:none" alt=""></div>
@@ -402,6 +396,15 @@
   <div id="suErr" class="note" style="color:#dc2626"></div>
 </div></div>
 
+<!-- نافذة الترحيب بالتجربة المجانية -->
+<div id="trialBox" class="modal hidden noprint"><div class="mbox" style="width:340px;text-align:center">
+  <div style="font-size:48px">🎉</div>
+  <h2>أهلاً بك في فواتيري</h2>
+  <div class="note" style="font-size:15px;color:#111827;margin-top:8px">عندك <b>7 أيام مجانية</b> تجرب فيها البرنامج كامل.</div>
+  <div class="note" style="font-size:13px;margin-top:6px">بعد انتهاء الأيام السبعة تحتاج تشترك لمواصلة الاستخدام.</div>
+  <div style="margin-top:14px"><button class="btn green" id="trialStart" style="width:100%">ابدأ الآن</button></div>
+</div></div>
+
 <!-- انتهاء الاشتراك -->
 <div id="expiredBox" class="modal hidden noprint"><div class="mbox" style="width:340px">
   <h2>⏳ انتهت فترة الاشتراك</h2>
@@ -415,13 +418,7 @@
   <div style="margin-top:8px;text-align:center"><a href="#" id="payLogout" style="color:#6b7280;font-size:14px">تسجيل الخروج</a></div>
   <div id="payErr" class="note" style="color:#dc2626"></div>
 </div></div>
-<div id="trialBox" class="modal hidden noprint"><div class="mbox" style="width:340px;text-align:center">
-  <div style="font-size:48px">🎉</div>
-  <h2>أهلاً بك في فواتيري</h2>
-  <div class="note" style="font-size:15px;color:#111827;margin-top:8px">عندك <b>7 أيام مجانية</b> تجرب فيها البرنامج كامل.</div>
-  <div class="note" style="font-size:13px;margin-top:6px">بعد انتهاء الأيام السبعة تحتاج تشترك لمواصلة الاستخدام.</div>
-  <div style="margin-top:14px"><button class="btn green" id="trialStart" style="width:100%">ابدأ الآن</button></div>
-</div></div>
+
 <!-- رسم التوقيع -->
 <div id="sigBox" class="modal hidden noprint"><div class="mbox" style="width:min(640px,94vw)">
   <h2>✍️ ارسم توقيعك</h2>
@@ -887,8 +884,8 @@ async function loadHistory(){
   $('histBody').innerHTML = (data||[]).map(r => `<tr><td>${String(r.number).padStart(4,'0')}</td><td>${esc(r.customer||'—')}${r.customer_phone ? '<br><small>'+esc(r.customer_phone)+'</small>' : ''}</td><td>${esc(r.invoice_date||'')}</td><td>${fmt(Number(r.total))}</td><td><button class="btn sm" onclick="openInvoice(${r.id})">${T('فتح')}</button> <button class="btn red sm" onclick="delInvoice(${r.id})">${T('حذف')}</button></td></tr>`).join('')
     || '<tr><td colspan="5" style="text-align:center;color:#9ca3af">'+T('لا توجد فواتير محفوظة')+'</td></tr>';
 }
-$('histSearch').addEventListener('input', () => { clearTimeout(histTimer); histTimer = setTimeout(loadHistory, 300); });
 let histTimer;
+$('histSearch').addEventListener('input', () => { clearTimeout(histTimer); histTimer = setTimeout(loadHistory, 300); });
 
 window.openInvoice = async id => {
   const [a, b] = await Promise.all([
@@ -1300,6 +1297,15 @@ $('loginBtn').onclick = async () => {
 $('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') $('loginBtn').click(); });
 $('showSignupBtn').onclick = e => { e.preventDefault(); $('loginBox').classList.add('hidden'); $('signupBox').classList.remove('hidden'); };
 $('suCancel').onclick = e => { e.preventDefault(); $('signupBox').classList.add('hidden'); $('loginBox').classList.remove('hidden'); };
+
+function showTrialPopup(){
+  $('signupBox').classList.add('hidden');
+  $('trialBox').classList.remove('hidden');
+  $('trialStart').onclick = () => {
+    $('trialBox').classList.add('hidden');
+    enterApp();
+  };
+}
 $('suBtn').onclick = async () => {
   $('suErr').textContent = '';
   const shop = $('suShop').value.trim(), ph = $('suPhone').value.trim(), pw = $('suPass').value;
@@ -1311,18 +1317,11 @@ $('suBtn').onclick = async () => {
   if (data.session) {
     const { error: e2 } = await sb.from('merchants').insert({ user_id: data.user.id, shop_name: shop });
     if (e2) { $('suErr').textContent = 'تم إنشاء الحساب لكن تعذر حفظ بيانات المحل: ' + e2.message; return; }
-    showTrialPopup();  } else {
+    showTrialPopup();
+  } else {
     $('suErr').textContent = 'تم إنشاء الحساب، سجّل الدخول الآن';
   }
 };
-  function showTrialPopup(){
-  $('signupBox').classList.add('hidden');
-  $('trialBox').classList.remove('hidden');
-  $('trialStart').onclick = () => {
-    $('trialBox').classList.add('hidden');
-    enterApp();
-  };
-}
 $('logoutBtn').onclick = async () => { await sb.auth.signOut(); location.reload(); };
 (async () => {
   const { data } = await sb.auth.getSession();
