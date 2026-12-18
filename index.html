@@ -284,24 +284,35 @@
   <div class="panel">
     <h2>👥 المشتركين</h2>
     <div id="subsTotals" class="note" style="font-size:14px;color:#111827"></div>
+    <div style="overflow-x:auto">
     <table style="margin-top:10px">
-      <thead><tr><th>المحل</th><th>الهاتف</th><th>تاريخ التسجيل</th><th>الفواتير</th><th>الإيراد</th><th>آخر فاتورة</th><th>العمال</th></tr></thead>
+      <thead><tr><th>المحل</th><th>الهاتف</th><th>التسجيل</th><th>الفواتير</th><th>الإيراد</th><th>آخر فاتورة</th><th>العمال</th><th>ينتهي</th><th>الأيام</th><th>تمديد</th><th>إجراءات</th></tr></thead>
       <tbody id="subsBody"></tbody>
     </table>
+    </div>
     <div style="margin-top:10px"><button class="btn gray sm" id="subsRefresh">🔄 تحديث</button></div>
 
+    <h3>💰 سعر الاشتراك الشهري</h3>
+    <div class="row">
+      <div><input id="subPriceInput" type="number" min="0" step="any" placeholder="مثال: 300"></div>
+      <div class="fit"><button class="btn sm" id="subPriceSave">حفظ السعر</button></div>
+    </div>
+    <div class="note">يظهر هذا السعر للتجار في نافذة التجربة وشاشة انتهاء الاشتراك.</div>
+
     <h3>💳 رقم الدفع</h3>
-    <div class="note">سعر الاشتراك: 300 أوقية جديدة شهرياً</div>
     <div class="row">
       <div><input id="payNumInput" placeholder="رقم الحساب أو المحفظة"></div>
       <div class="fit"><button class="btn sm" id="payNumSave">حفظ</button></div>
     </div>
 
     <h3>📩 طلبات التفعيل</h3>
+    <div class="note">عدد الأيام يؤخذ من خانة "الأيام" للمحل نفسه في الجدول أعلاه (الافتراضي 30).</div>
+    <div style="overflow-x:auto">
     <table>
       <thead><tr><th>المحل</th><th>التاريخ</th><th>الملاحظة</th><th>لقطة الشاشة</th><th>الحالة</th><th></th></tr></thead>
       <tbody id="reqBody"></tbody>
     </table>
+    </div>
   </div>
 </div>
 
@@ -402,14 +413,14 @@
   <div style="font-size:48px">🎉</div>
   <h2>أهلاً بك في فواتيري</h2>
   <div class="note" style="font-size:15px;color:#111827;margin-top:8px">عندك <b>7 أيام مجانية</b> تجرب فيها البرنامج كامل.</div>
-  <div class="note" style="font-size:14px;color:#111827;margin-top:8px">بعدها الاشتراك <b>300 أوقية جديدة</b> شهرياً.</div>
+  <div class="note" style="font-size:14px;color:#111827;margin-top:8px">بعدها الاشتراك <b><span id="trialPrice">300</span> أوقية جديدة</b> شهرياً.</div>
   <div style="margin-top:14px"><button class="btn green" id="trialStart" style="width:100%">ابدأ الآن</button></div>
 </div></div>
 
 <!-- انتهاء الاشتراك -->
 <div id="expiredBox" class="modal hidden noprint"><div class="mbox" style="width:340px">
   <h2>⏳ انتهت فترة الاشتراك</h2>
-  <div class="note" style="font-size:14px;color:#111827">لمواصلة استخدام البرنامج، ادفع <b>300 أوقية جديدة</b> عن الشهر، ثم ارفع لقطة شاشة للتحويل هنا.</div>
+  <div class="note" style="font-size:14px;color:#111827">لمواصلة استخدام البرنامج، ادفع <b><span id="expPrice">300</span> أوقية جديدة</b> عن الشهر، ثم ارفع لقطة شاشة للتحويل هنا.</div>
   <div style="margin-top:10px;padding:10px;background:#f9fafb;border-radius:8px;font-size:14px">رقم الدفع: <b id="payNumber">—</b></div>
   <label>لقطة شاشة للتحويل</label>
   <input id="payFile" type="file" accept="image/*">
@@ -463,8 +474,7 @@ const SUPA_URL = 'https://vturxfwlhanmmhywmoih.supabase.co';
 const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ0dXJ4ZndsaGFubW1oeXdtb2loIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1NDExNzksImV4cCI6MjExMzExNzE3OX0.uTplYTOJrdFwpVxxLRNhQggfBzxAky6C1KEIKbZFgls';
 const sb = window.supabase.createClient(SUPA_URL, SUPA_KEY);
 
-const SUB_PRICE = 300;
-const SUB_UNIT = 'أوقية جديدة';
+let subPrice = 300;
 
 const DEF = {
   settings:{company:'اسم الشركة',info:'العنوان\nالهاتف',footer:'شكرا لتعاملكم معنا',currency:'MRU',color:'#1d4ed8',logo:'',sig:'',pin:'1234',tpl:'',tplHide:true,tplTop:50,tplBottom:25,tplSide:15,footerFr:'Merci pour votre confiance',wmOn:false,wmText:''}
@@ -506,6 +516,14 @@ async function loadAll(){
   else if(isOwner){ await saveSettings(); }
   await refreshCounter();
   renderProducts(); render(); applyPaper(); applyLang();
+}
+
+async function loadSubPrice(){
+  const { data } = await sb.from('platform_settings').select('value').eq('key','sub_price').maybeSingle();
+  subPrice = Number(data && data.value) || 300;
+  $('trialPrice').textContent = subPrice;
+  $('expPrice').textContent = subPrice;
+  $('subPriceInput').value = subPrice;
 }
 
 // ===== الترجمة الفرنسية =====
@@ -565,19 +583,61 @@ async function loadSubs(){
   const totalRev = (data||[]).reduce((a,r)=>a+Number(r.revenue||0),0);
   const totalInv = (data||[]).reduce((a,r)=>a+Number(r.invoices_count||0),0);
   $('subsTotals').textContent = 'عدد المحلات: ' + (data||[]).length + ' | إجمالي الفواتير: ' + totalInv + ' | إجمالي الإيراد: ' + fmt(totalRev) + ' ' + db.settings.currency;
-  $('subsBody').innerHTML = (data||[]).map(r => `<tr>
-    <td>${esc(r.shop)}</td>
-    <td dir="ltr">${esc(r.phone)}</td>
-    <td>${esc(String(r.joined_at||'').slice(0,10))}</td>
-    <td>${r.invoices_count}</td>
-    <td>${fmt(Number(r.revenue))}</td>
-    <td>${r.last_invoice ? esc(String(r.last_invoice).slice(0,10)) : '—'}</td>
-    <td>${r.staff_count}</td></tr>`).join('')
-    || '<tr><td colspan="7" style="text-align:center;color:#9ca3af">لا يوجد مشتركين بعد</td></tr>';
+  $('subsBody').innerHTML = (data||[]).map(r => {
+    const id = r.merchant_id;
+    return `<tr>
+      <td>${esc(r.shop)}</td>
+      <td dir="ltr">${esc(r.phone)}</td>
+      <td>${esc(String(r.joined_at||'').slice(0,10))}</td>
+      <td>${r.invoices_count}</td>
+      <td>${fmt(Number(r.revenue))}</td>
+      <td>${r.last_invoice ? esc(String(r.last_invoice).slice(0,10)) : '—'}</td>
+      <td>${r.staff_count}</td>
+      <td>${r.sub_until ? esc(String(r.sub_until).slice(0,10)) : '—'}</td>
+      <td><input type="number" min="1" value="30" id="d_${id}" style="width:70px;padding:4px"></td>
+      <td><button class="btn green sm" onclick="extendSub('${id}')">تمديد</button></td>
+      <td><button class="btn gray sm" onclick="resetLogin('${id}')">تعديل الدخول</button> <button class="btn red sm" onclick="deleteMerchant('${id}')">حذف</button></td>
+    </tr>`;
+  }).join('')
+    || '<tr><td colspan="11" style="text-align:center;color:#9ca3af">لا يوجد مشتركين بعد</td></tr>';
   loadPayNumInput();
   loadRequests();
 }
 $('subsRefresh').onclick = loadSubs;
+
+window.extendSub = async id => {
+  const days = parseInt($('d_'+id).value, 10);
+  if (!days || days < 1) return toast('أدخل عدد أيام صحيح');
+  const { error } = await sb.rpc('admin_extend_sub', { p_user: id, p_days: days });
+  if (error) return toast('تعذر التمديد: ' + error.message);
+  toast('تم تمديد الاشتراك ' + days + ' يوم ✔'); loadSubs();
+};
+window.resetLogin = async id => {
+  const phone = prompt('رقم الهاتف الجديد للتاجر:');
+  if (!phone) return;
+  if (!/\d{6,}/.test(phone.replace(/\D/g,''))) return toast('أدخل رقم هاتف صحيح');
+  const pw = prompt('كلمة السر الجديدة (6 خانات على الأقل):');
+  if (!pw) return;
+  if (pw.length < 6) return toast('كلمة السر يجب ألا تقل عن 6 خانات');
+  const p_phone = phoneToEmail(phone).split('@')[0];
+  const { error } = await sb.rpc('admin_reset_login', { p_user: id, p_phone, p_password: pw });
+  if (error) return toast('تعذر التعديل: ' + error.message);
+  toast('تم تعديل بيانات الدخول ✔'); loadSubs();
+};
+window.deleteMerchant = id => confirmBox('حذف المحل نهائياً مع كل فواتيره ومواده وعماله؟ لا يمكن التراجع.', async () => {
+  const { error } = await sb.rpc('admin_delete_merchant', { p_user: id });
+  if (error) return toast('تعذر الحذف: ' + error.message);
+  toast('تم حذف المحل ✔'); loadSubs();
+});
+
+$('subPriceSave').onclick = async () => {
+  const v = Math.max(0, parseFloat($('subPriceInput').value) || 0);
+  const { error } = await sb.from('platform_settings').upsert({ key:'sub_price', value: String(v) });
+  if (error) return toast('تعذر الحفظ');
+  subPrice = v;
+  $('trialPrice').textContent = v; $('expPrice').textContent = v;
+  toast('تم حفظ السعر ✔');
+};
 
 async function loadPayNumInput(){
   const { data } = await sb.from('platform_settings').select('value').eq('key','payment_number').maybeSingle();
@@ -598,7 +658,7 @@ async function loadRequests(){
     <td>${esc(r.note||'—')}</td>
     <td>${r.screenshot_url ? `<button class="btn gray sm" onclick="viewProof('${esc(r.screenshot_url)}')">عرض</button>` : '—'}</td>
     <td>${r.status==='pending'?'⏳ قيد الانتظار':'✅ مفعّل'}</td>
-    <td>${r.status==='pending' ? `<button class="btn green sm" onclick="activateSub('${r.user_id}',${r.id})">تفعيل 30 يوم</button>` : ''}</td>
+    <td>${r.status==='pending' ? `<button class="btn green sm" onclick="activateSub('${r.user_id}',${r.id})">تفعيل</button>` : ''}</td>
   </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:#9ca3af">لا توجد طلبات</td></tr>';
 }
 window.viewProof = async path => {
@@ -607,9 +667,11 @@ window.viewProof = async path => {
   window.open(data.signedUrl, '_blank');
 };
 window.activateSub = async (userId, reqId) => {
-  const { error } = await sb.rpc('admin_activate', { p_user: userId, p_req: reqId, p_days: 30 });
+  const el = $('d_'+userId);
+  const days = parseInt(el ? el.value : 30, 10) || 30;
+  const { error } = await sb.rpc('admin_activate', { p_user: userId, p_req: reqId, p_days: days });
   if (error) return toast('تعذر التفعيل: ' + error.message);
-  toast('تم التفعيل 30 يوم ✔'); loadRequests();
+  toast('تم التفعيل ' + days + ' يوم ✔'); loadRequests(); loadSubs();
 };
 
 // ===== المواد =====
@@ -1281,6 +1343,7 @@ async function enterApp(){
   document.querySelector('.tab[data-tab="reports"]').style.display = isOwner ? '' : 'none';
   document.querySelector('.tab[data-tab="subs"]').style.display = isPlatformAdmin ? '' : 'none';
 
+  await loadSubPrice();
   if (!isPlatformAdmin && !(await checkSubscription())) {
     $('loginBox').classList.add('hidden');
     await loadPaymentNumber();
@@ -1302,7 +1365,8 @@ $('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') $('logi
 $('showSignupBtn').onclick = e => { e.preventDefault(); $('loginBox').classList.add('hidden'); $('signupBox').classList.remove('hidden'); };
 $('suCancel').onclick = e => { e.preventDefault(); $('signupBox').classList.add('hidden'); $('loginBox').classList.remove('hidden'); };
 
-function showTrialPopup(){
+async function showTrialPopup(){
+  await loadSubPrice();
   $('signupBox').classList.add('hidden');
   $('trialBox').classList.remove('hidden');
   $('trialStart').onclick = () => {
