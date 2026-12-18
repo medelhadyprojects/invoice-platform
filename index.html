@@ -462,6 +462,25 @@ let lines = [];
 
 // ===== التبويبات =====
 let adminOK = false, pendingTab = null;
+  let isPlatformAdmin = false;
+async function loadSubs(){
+  if (!isPlatformAdmin) return;
+  const { data, error } = await sb.rpc('admin_list_merchants');
+  if (error) return toast('تعذر تحميل المشتركين');
+  const totalRev = (data||[]).reduce((a,r)=>a+Number(r.revenue||0),0);
+  const totalInv = (data||[]).reduce((a,r)=>a+Number(r.invoices_count||0),0);
+  $('subsTotals').textContent = 'عدد المحلات: ' + (data||[]).length + ' | إجمالي الفواتير: ' + totalInv + ' | إجمالي الإيراد: ' + fmt(totalRev) + ' ' + db.settings.currency;
+  $('subsBody').innerHTML = (data||[]).map(r => `<tr>
+    <td>${esc(r.shop)}</td>
+    <td dir="ltr">${esc(r.phone)}</td>
+    <td>${esc(String(r.joined_at||'').slice(0,10))}</td>
+    <td>${r.invoices_count}</td>
+    <td>${fmt(Number(r.revenue))}</td>
+    <td>${r.last_invoice ? esc(String(r.last_invoice).slice(0,10)) : '—'}</td>
+    <td>${r.staff_count}</td></tr>`).join('')
+    || '<tr><td colspan="7" style="text-align:center;color:#9ca3af">لا يوجد مشتركين بعد</td></tr>';
+}
+$('subsRefresh').onclick = loadSubs;
 function showTab(b){
   const t = b.dataset.tab;
   if (t === 'admin') loadSettingsForm(); else adminOK = false;
