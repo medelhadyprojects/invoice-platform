@@ -512,6 +512,28 @@ $('payNumSave').onclick = async () => {
   if (error) return toast('تعذر الحفظ');
   toast('تم حفظ رقم الدفع ✔');
 };
+  async function loadRequests(){
+  const { data, error } = await sb.from('payment_requests').select('id,user_id,note,screenshot_url,status,created_at').order('created_at',{ascending:false}).limit(100);
+  if (error) return;
+  $('reqBody').innerHTML = (data||[]).map(r => `<tr>
+    <td dir="ltr">${esc(r.user_id.slice(0,8))}</td>
+    <td>${esc(String(r.created_at).slice(0,16).replace('T',' '))}</td>
+    <td>${esc(r.note||'—')}</td>
+    <td>${r.screenshot_url ? `<button class="btn gray sm" onclick="viewProof('${esc(r.screenshot_url)}')">عرض</button>` : '—'}</td>
+    <td>${r.status==='pending'?'⏳ قيد الانتظار':'✅ مفعّل'}</td>
+    <td>${r.status==='pending' ? `<button class="btn green sm" onclick="activateSub('${r.user_id}',${r.id})">تفعيل 30 يوم</button>` : ''}</td>
+  </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:#9ca3af">لا توجد طلبات</td></tr>';
+}
+window.viewProof = async path => {
+  const { data, error } = await sb.storage.from('payment-proofs').createSignedUrl(path, 300);
+  if (error) return toast('تعذر فتح الصورة');
+  window.open(data.signedUrl, '_blank');
+};
+window.activateSub = async (userId, reqId) => {
+  const { error } = await sb.rpc('admin_activate', { p_user: userId, p_req: reqId, p_days: 30 });
+  if (error) return toast('تعذر التفعيل: ' + error.message);
+  toast('تم التفعيل 30 يوم ✔'); loadRequests();
+};
 function showTab(b){
   const t = b.dataset.tab;
   if (t === 'admin') loadSettingsForm(); else adminOK = false;
