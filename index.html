@@ -291,6 +291,7 @@
     <div style="margin-top:10px"><button class="btn gray sm" id="subsRefresh">🔄 تحديث</button></div>
 
     <h3>💳 رقم الدفع</h3>
+    <div class="note">سعر الاشتراك: 300 أوقية جديدة شهرياً</div>
     <div class="row">
       <div><input id="payNumInput" placeholder="رقم الحساب أو المحفظة"></div>
       <div class="fit"><button class="btn sm" id="payNumSave">حفظ</button></div>
@@ -401,14 +402,14 @@
   <div style="font-size:48px">🎉</div>
   <h2>أهلاً بك في فواتيري</h2>
   <div class="note" style="font-size:15px;color:#111827;margin-top:8px">عندك <b>7 أيام مجانية</b> تجرب فيها البرنامج كامل.</div>
-  <div class="note" style="font-size:13px;margin-top:6px">بعد انتهاء الأيام السبعة تحتاج تشترك لمواصلة الاستخدام.</div>
+  <div class="note" style="font-size:14px;color:#111827;margin-top:8px">بعدها الاشتراك <b>300 أوقية جديدة</b> شهرياً.</div>
   <div style="margin-top:14px"><button class="btn green" id="trialStart" style="width:100%">ابدأ الآن</button></div>
 </div></div>
 
 <!-- انتهاء الاشتراك -->
 <div id="expiredBox" class="modal hidden noprint"><div class="mbox" style="width:340px">
   <h2>⏳ انتهت فترة الاشتراك</h2>
-  <div class="note" style="font-size:14px;color:#111827">لمواصلة استخدام البرنامج، ادفع الاشتراك ثم ارفع لقطة شاشة للتحويل هنا.</div>
+  <div class="note" style="font-size:14px;color:#111827">لمواصلة استخدام البرنامج، ادفع <b>300 أوقية جديدة</b> عن الشهر، ثم ارفع لقطة شاشة للتحويل هنا.</div>
   <div style="margin-top:10px;padding:10px;background:#f9fafb;border-radius:8px;font-size:14px">رقم الدفع: <b id="payNumber">—</b></div>
   <label>لقطة شاشة للتحويل</label>
   <input id="payFile" type="file" accept="image/*">
@@ -461,6 +462,9 @@ const monthStartISO = () => new Date().toISOString().slice(0,8) + '01';
 const SUPA_URL = 'https://vturxfwlhanmmhywmoih.supabase.co';
 const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ0dXJ4ZndsaGFubW1oeXdtb2loIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1NDExNzksImV4cCI6MjExMzExNzE3OX0.uTplYTOJrdFwpVxxLRNhQggfBzxAky6C1KEIKbZFgls';
 const sb = window.supabase.createClient(SUPA_URL, SUPA_KEY);
+
+const SUB_PRICE = 300;
+const SUB_UNIT = 'أوقية جديدة';
 
 const DEF = {
   settings:{company:'اسم الشركة',info:'العنوان\nالهاتف',footer:'شكرا لتعاملكم معنا',currency:'MRU',color:'#1d4ed8',logo:'',sig:'',pin:'1234',tpl:'',tplHide:true,tplTop:50,tplBottom:25,tplSide:15,footerFr:'Merci pour votre confiance',wmOn:false,wmText:''}
