@@ -297,6 +297,15 @@
     <label>رقم هاتف مستخدم جديد</label><input id="uPhone" type="tel" inputmode="tel" placeholder="مثال: 36332213">
     <label>كلمة سر المستخدم الجديد (6 خانات على الأقل)</label><input id="uPass" type="text" autocomplete="off">
     <div style="margin-top:10px"><button class="btn" id="uAdd">+ إضافة مستخدم</button></div>
+    <h3 style="margin:18px 0 4px">👷 العمال</h3>
+<div class="note">أضف عامل برقم هاتف وكلمة سر، ويدخل منها على نفس المحل.</div>
+<div id="staffList" class="note">...</div>
+<label>اسم العامل</label><input id="stName" placeholder="مثال: أحمد">
+<label>رقم هاتف العامل</label><input id="stPhone" type="tel" inputmode="tel" placeholder="مثال: 36332213">
+<label>كلمة سر العامل (6 خانات على الأقل)</label><input id="stPass" type="text" autocomplete="off">
+<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="stSeeAll" style="width:auto"> يشوف كل فواتير المحل (وإلا يشوف فواتيره فقط)</label>
+<div style="margin-top:10px"><button class="btn" id="stAdd">+ إضافة عامل</button></div>
+    
     <div style="margin-top:14px"><button class="btn" id="sSave">حفظ الإعدادات</button></div>
     <div class="note">ملاحظة: الرمز حماية بسيطة فقط. البيانات محفوظة في قاعدة البيانات (Supabase).</div>
   </div>
