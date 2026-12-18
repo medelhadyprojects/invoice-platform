@@ -982,8 +982,8 @@ $('suBtn').onclick = async () => {
   const { data:{ session } } = await sb.auth.getSession();
   if (!session) return toast('سجّل الدخول أولا');
   const ownerId = session.user.id;
-  const { data, error } = await sb.auth.signUp({ email: phoneToEmail(ph), password: pw });
-  if (error || !data.user) return toast('تعذرت إضافة العامل: ' + (error ? error.message : ''));
+const tmp = window.supabase.createClient(SUPA_URL, SUPA_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+const { data, error } = await tmp.auth.signUp({ email: phoneToEmail(ph), password: pw });  if (error || !data.user) return toast('تعذرت إضافة العامل: ' + (error ? error.message : ''));
   const { error: e2 } = await sb.from('staff').insert({
     user_id: data.user.id, owner_id: ownerId, name, active: true, can_see_all: $('stSeeAll').checked
   });
