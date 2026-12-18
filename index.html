@@ -796,8 +796,10 @@ async function loadReports(){
     .map(s => `<tr><td>${esc(s.creator_name)}</td><td>${s.invoices_count}</td><td>${fmt(Number(s.revenue))}</td></tr>`).join('')
     || '<tr><td colspan="3" style="text-align:center;color:#9ca3af">—</td></tr>';
 }
-$('rToday').onclick = () => { $('rFrom').value = todayISO(); $('rTo').value = todayISO(); loadReports(); };
-$('rMonth').onclick = () => { $('rFrom').value = monthStartISO(); $('rTo').value = todayISO(); loadReports(); };
+function markReportBtn(id){
+  ['rToday','rMonth','rShow'].forEach(b => $(b).classList.toggle('on', b === id));
+}
+$('rToday').onclick = () => { $('rFrom').value = todayISO(); $('rTo').value = todayISO(); markReportBtn('rToday'); loadReports(); };$('rMonth').onclick = () => { $('rFrom').value = monthStartISO(); $('rTo').value = todayISO(); loadReports(); };
 $('rShow').onclick = loadReports;
 
 // ===== الإعدادات =====
