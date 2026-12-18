@@ -1309,6 +1309,14 @@ $('suBtn').onclick = async () => {
     $('suErr').textContent = 'تم إنشاء الحساب، سجّل الدخول الآن';
   }
 };
+  function showTrialPopup(){
+  $('signupBox').classList.add('hidden');
+  $('trialBox').classList.remove('hidden');
+  $('trialStart').onclick = () => {
+    $('trialBox').classList.add('hidden');
+    enterApp();
+  };
+}
 $('logoutBtn').onclick = async () => { await sb.auth.signOut(); location.reload(); };
 (async () => {
   const { data } = await sb.auth.getSession();
