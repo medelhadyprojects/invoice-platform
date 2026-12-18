@@ -487,6 +487,8 @@ async function loadSubs(){
   if (!isPlatformAdmin) return;
   const { data, error } = await sb.rpc('admin_list_merchants');
   if (error) return toast('تعذر تحميل المشتركين');
+    loadPayNumInput();
+  loadRequests();
   const totalRev = (data||[]).reduce((a,r)=>a+Number(r.revenue||0),0);
   const totalInv = (data||[]).reduce((a,r)=>a+Number(r.invoices_count||0),0);
   $('subsTotals').textContent = 'عدد المحلات: ' + (data||[]).length + ' | إجمالي الفواتير: ' + totalInv + ' | إجمالي الإيراد: ' + fmt(totalRev) + ' ' + db.settings.currency;
