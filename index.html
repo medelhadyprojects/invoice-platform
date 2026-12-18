@@ -501,6 +501,15 @@ async function loadSubs(){
     || '<tr><td colspan="7" style="text-align:center;color:#9ca3af">لا يوجد مشتركين بعد</td></tr>';
 }
 $('subsRefresh').onclick = loadSubs;
+  async function loadPayNumInput(){
+  const { data } = await sb.from('platform_settings').select('value').eq('key','payment_number').maybeSingle();
+  $('payNumInput').value = data ? (data.value || '') : '';
+}
+$('payNumSave').onclick = async () => {
+  const { error } = await sb.from('platform_settings').upsert({ key:'payment_number', value: $('payNumInput').value.trim() });
+  if (error) return toast('تعذر الحفظ');
+  toast('تم حفظ رقم الدفع ✔');
+};
 function showTab(b){
   const t = b.dataset.tab;
   if (t === 'admin') loadSettingsForm(); else adminOK = false;
