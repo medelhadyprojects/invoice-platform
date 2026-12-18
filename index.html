@@ -945,6 +945,26 @@ $('loginBtn').onclick = async () => {
   $('loginPass').value = ''; enterApp();
 };
 $('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') $('loginBtn').click(); });
+  $('showSignupBtn').onclick = e => { e.preventDefault(); $('loginBox').classList.add('hidden'); $('signupBox').classList.remove('hidden'); };
+$('suCancel').onclick = e => { e.preventDefault(); $('signupBox').classList.add('hidden'); $('loginBox').classList.remove('hidden'); };
+$('suBtn').onclick = async () => {
+  $('suErr').textContent = '';
+  const shop = $('suShop').value.trim(), ph = $('suPhone').value.trim(), pw = $('suPass').value;
+  if (!shop) { $('suErr').textContent = 'اكتب اسم المحل'; return; }
+  if (!/\d{6,}/.test(ph.replace(/\D/g,''))) { $('suErr').textContent = 'أدخل رقم هاتف صحيح'; return; }
+  if (pw.length < 6) { $('suErr').textContent = 'كلمة السر يجب ألا تقل عن 6 خانات'; return; }
+  const email = phoneToEmail(ph);
+  const { data, error } = await sb.auth.signUp({ email, password: pw });
+  if (error) { $('suErr').textContent = /already|registered|exists/i.test(error.message) ? 'هذا الرقم مسجل مسبقا' : 'تعذر إنشاء الحساب: ' + error.message; return; }
+  if (data.session) {
+    const { error: e2 } = await sb.from('merchants').insert({ user_id: data.user.id, shop_name: shop });
+    if (e2) { $('suErr').textContent = 'تم إنشاء الحساب لكن تعذر حفظ بيانات المحل: ' + e2.message; return; }
+    $('signupBox').classList.add('hidden');
+    enterApp();
+  } else {
+    $('suErr').textContent = 'تم إنشاء الحساب، سجّل الدخول الآن';
+  }
+};
 $('logoutBtn').onclick = async () => { await sb.auth.signOut(); location.reload(); };
 (async () => {
   const { data } = await sb.auth.getSession();
