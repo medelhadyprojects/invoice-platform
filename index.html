@@ -1109,6 +1109,7 @@ async function enterApp(){
   const { data:{ user } } = await sb.auth.getUser();
   if (!user) return;
   const { data: me } = await sb.from('staff').select('active').eq('user_id', user.id).maybeSingle();
+    const { data: ownerRow } = await sb.rpc('my_owner_id');
   if (me && me.active === false) {
     await sb.auth.signOut();
     $('loginErr').textContent = 'حسابك موقوف، راجع صاحب المحل';
