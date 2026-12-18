@@ -1083,8 +1083,9 @@ async function enterApp(){
   isPlatformAdmin = !pr.error && pr.data === true;
   document.querySelector('.tab[data-tab="subs"]').style.display = isPlatformAdmin ? '' : 'none';
     if (!isPlatformAdmin && !(await checkSubscription())) {
+    await loadPaymentNumber();
     $('expiredBox').classList.remove('hidden');
-    return;
+      return;
   }
   await loadAll();
 }
