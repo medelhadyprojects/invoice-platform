@@ -987,6 +987,27 @@ $('suBtn').onclick = async () => {
   const { error: e2 } = await sb.from('staff').insert({
     user_id: data.user.id, owner_id: ownerId, name, active: true, can_see_all: $('stSeeAll').checked
   });
+    async function loadStaff(){
+  const { data:{ session } } = await sb.auth.getSession();
+  if (!session) return;
+  const { data, error } = await sb.from('staff').select('user_id,name,active,can_see_all').eq('owner_id', session.user.id).order('created_at');
+  if (error) { $('staffList').textContent = 'تعذر تحميل العمال'; return; }
+  $('staffList').innerHTML = data.length ? '<table><tbody>' + data.map(s => `
+    <tr><td>${esc(s.name||'')}</td>
+    <td>${s.can_see_all ? 'كل الفواتير' : 'فواتيره فقط'}</td>
+    <td>${s.active ? '✅ يعمل' : '⛔ موقوف'}</td>
+    <td><button class="btn sm ${s.active?'red':''}" onclick="toggleStaff('${s.user_id}',${!s.active})">${s.active?'إيقاف':'تشغيل'}</button>
+        <button class="btn sm red" onclick="removeStaff('${s.user_id}')">حذف</button></td></tr>`).join('') + '</tbody></table>'
+    : 'لا يوجد عمال بعد';
+}
+window.toggleStaff = async (id, on) => {
+  const { error } = await sb.from('staff').update({ active: on }).eq('user_id', id);
+  if (error) return toast('تعذر التنفيذ'); toast(on ? 'تم التشغيل' : 'تم الإيقاف'); loadStaff();
+};
+window.removeStaff = id => confirmBox('حذف هذا العامل؟ لن يقدر يدخل بعد الحذف.', async () => {
+  const { error } = await sb.from('staff').delete().eq('user_id', id);
+  if (error) return toast('تعذر الحذف'); toast('تم الحذف'); loadStaff();
+});
   if (e2) return toast('تم إنشاء الحساب لكن تعذر ربطه بالمحل: ' + e2.message);
   $('stName').value=''; $('stPhone').value=''; $('stPass').value=''; $('stSeeAll').checked=false;
   toast('تمت إضافة العامل ✔');
