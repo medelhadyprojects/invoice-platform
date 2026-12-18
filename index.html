@@ -974,6 +974,23 @@ $('suBtn').onclick = async () => {
     $('suErr').textContent = 'تم إنشاء الحساب، سجّل الدخول الآن';
   }
 };
+  $('stAdd').onclick = async () => {
+  const name = $('stName').value.trim(), ph = $('stPhone').value.trim(), pw = $('stPass').value;
+  if (!name) return toast('اكتب اسم العامل');
+  if (!/\d{6,}/.test(ph.replace(/\D/g,''))) return toast('أدخل رقم هاتف صحيح');
+  if (pw.length < 6) return toast('كلمة السر يجب ألا تقل عن 6 خانات');
+  const { data:{ session } } = await sb.auth.getSession();
+  if (!session) return toast('سجّل الدخول أولا');
+  const ownerId = session.user.id;
+  const { data, error } = await sb.auth.signUp({ email: phoneToEmail(ph), password: pw });
+  if (error || !data.user) return toast('تعذرت إضافة العامل: ' + (error ? error.message : ''));
+  const { error: e2 } = await sb.from('staff').insert({
+    user_id: data.user.id, owner_id: ownerId, name, active: true, can_see_all: $('stSeeAll').checked
+  });
+  if (e2) return toast('تم إنشاء الحساب لكن تعذر ربطه بالمحل: ' + e2.message);
+  $('stName').value=''; $('stPhone').value=''; $('stPass').value=''; $('stSeeAll').checked=false;
+  toast('تمت إضافة العامل ✔');
+};
 $('logoutBtn').onclick = async () => { await sb.auth.signOut(); location.reload(); };
 (async () => {
   const { data } = await sb.auth.getSession();
