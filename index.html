@@ -799,8 +799,10 @@ async function loadReports(){
 function markReportBtn(id){
   ['rToday','rMonth','rShow'].forEach(b => $(b).classList.toggle('on', b === id));
 }
-$('rToday').onclick = () => { $('rFrom').value = todayISO(); $('rTo').value = todayISO(); markReportBtn('rToday'); loadReports(); };$('rMonth').onclick = () => { $('rFrom').value = monthStartISO(); $('rTo').value = todayISO(); loadReports(); };
-$('rShow').onclick = loadReports;
+$('rToday').onclick = () => { $('rFrom').value = todayISO(); $('rTo').value = todayISO(); markReportBtn('rToday'); loadReports(); };
+$('rMonth').onclick = () => { $('rFrom').value = monthStartISO(); $('rTo').value = todayISO(); markReportBtn('rMonth'); loadReports(); };
+$('rShow').onclick = () => { markReportBtn('rShow'); loadReports(); };
+  $('rShow').onclick = loadReports;
 
 // ===== الإعدادات =====
 function loadSettingsForm(){
