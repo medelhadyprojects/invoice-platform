@@ -53,6 +53,13 @@
   .stat .lbl{font-size:13px;color:#374151}
   .stat .big{font-size:26px;font-weight:bold;color:var(--main);margin:4px 0}
   .stat small{display:block;color:#4b5563;font-size:13px}
+  .top-row{display:flex;gap:12px;align-items:stretch;margin-bottom:12px}
+  .top-row .stat{flex:1;margin-bottom:0;min-width:0}
+  .subs-btn{flex:0 0 130px;background:#fff;border:0.5px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;font-family:inherit;color:var(--txt);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}
+  .subs-btn .ic{font-size:24px}
+  .subs-btn b{font-size:14px}
+  .subs-num{display:flex;align-items:center;gap:6px;font-size:22px;font-weight:bold;color:var(--main)}
+  .diff{background:#16a34a;color:#fff;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:bold}
   .big-btn{width:100%;background:var(--main);color:#fff;border:0;border-radius:12px;padding:18px;font-size:17px;font-weight:bold;cursor:pointer;margin-bottom:12px}
   .home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .card-btn{background:#fff;border:0.5px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;text-align:right;font-family:inherit;color:var(--txt);display:flex;flex-direction:column;gap:4px}
@@ -111,6 +118,7 @@
     .view{padding:10px}
     input,select,textarea{font-size:16px}
     .card-btn{padding:14px}
+    .subs-btn{flex:0 0 110px}
   }
   @media print{
     .modal,#toast{display:none!important}
@@ -143,11 +151,18 @@
     <div class="avatar" id="homeInit">ح</div>
     <div><b id="homeShop">—</b><small id="homeDate"></small></div>
   </div>
-  <div class="stat">
-    <div class="lbl">إيراد اليوم</div>
-    <div class="big" id="hRev">0</div>
-    <small id="hCount"></small>
-    <small id="hLast"></small>
+  <div class="top-row">
+    <div class="stat">
+      <div class="lbl">إيراد اليوم</div>
+      <div class="big" id="hRev">0</div>
+      <small id="hCount"></small>
+      <small id="hLast"></small>
+    </div>
+    <button class="subs-btn hidden" data-go="subs" data-admin>
+      <span class="ic">👥</span>
+      <b>المشتركون</b>
+      <span class="subs-num"><span id="subsCount">0</span><span class="diff hidden" id="subsDiff">+0</span></span>
+    </button>
   </div>
   <button class="big-btn" data-go="invoice">＋ فاتورة جديدة</button>
   <div class="home-grid">
@@ -157,7 +172,6 @@
     <button class="card-btn" data-go="staff" data-owner><span class="ic">👷</span><b>العمال</b><small id="hStaff">—</small></button>
     <button class="card-btn" id="hPlanCard" data-go="plan" data-owner><span class="ic">💳</span><b>الاشتراك</b><small id="hPlan">—</small></button>
     <button class="card-btn" data-go="settings" data-owner><span class="ic">⚙️</span><b>الإعدادات</b><small>الشعار والتوقيع</small></button>
-    <button class="card-btn" data-go="subs" data-admin><span class="ic">👥</span><b>المشتركون</b><small>لوحة المنصة</small></button>
   </div>
 </section>
 
@@ -509,6 +523,7 @@ const DEF = {
 let db = { products:[], settings:Object.assign({}, DEF.settings), counter:1, lang:'ar', paper:'a4' };
 let isOwner = false, isPlatformAdmin = false, adminOK = false, pendingView = null;
 const PREF_KEY = 'invoicePrefs';
+const SUBS_SEEN_KEY = 'subsSeenCount';
 try { const pr = JSON.parse(localStorage.getItem(PREF_KEY) || '{}'); if(pr.lang) db.lang = pr.lang; if(pr.paper) db.paper = pr.paper; } catch(e){}
 const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify({lang:db.lang, paper:db.paper})); } catch(e){} };
 const dbErr = e => { toast(T('تعذر الحفظ') + ': ' + (e && e.message || '')); return false; };
@@ -639,6 +654,25 @@ async function loadHome(){
     $('hPlan').textContent = info.days > 0 ? 'باقي ' + info.days + ' يوم' : 'منتهي';
     $('hPlanCard').classList.toggle('card-warn', info.days > 0 && info.days <= 3);
   }
+  loadSubsBadge();
+}
+
+// عدد المشتركين + الزيادة الجديدة منذ آخر مرة فتحت صفحة المشتركين
+async function loadSubsBadge(){
+  if (!isPlatformAdmin) return;
+  const { data, error } = await sb.rpc('admin_list_merchants');
+  if (error) return;
+  const n = (data || []).length;
+  $('subsCount').textContent = n;
+  let seen = null;
+  try { seen = localStorage.getItem(SUBS_SEEN_KEY); } catch(e){}
+  if (seen === null) {
+    try { localStorage.setItem(SUBS_SEEN_KEY, String(n)); } catch(e){}
+    seen = String(n);
+  }
+  const diff = n - Number(seen);
+  $('subsDiff').textContent = '+' + diff;
+  $('subsDiff').classList.toggle('hidden', diff <= 0);
 }
 
 async function planInfo(){
@@ -1238,6 +1272,8 @@ async function loadSubs(){
   if (!isPlatformAdmin) return;
   const { data, error } = await sb.rpc('admin_list_merchants');
   if (error) return toast('تعذر تحميل المشتركين');
+  // تسجيل العدد الحالي كـ "تمت مشاهدته" لإخفاء علامة الزيادة
+  try { localStorage.setItem(SUBS_SEEN_KEY, String((data || []).length)); } catch(e){}
   const totalRev = (data||[]).reduce((a,r) => a + Number(r.revenue||0), 0);
   const totalInv = (data||[]).reduce((a,r) => a + Number(r.invoices_count||0), 0);
   $('subsTotals').textContent = 'عدد المحلات: ' + (data||[]).length + ' | إجمالي الفواتير: ' + totalInv + ' | إجمالي الإيراد: ' + fmt(totalRev) + ' ' + db.settings.currency;
