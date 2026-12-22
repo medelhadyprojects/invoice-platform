@@ -438,17 +438,17 @@
     </div>
 
     <h3>🧾 نماذج الفواتير</h3>
-    <div class="note">أضف نموذج بصورة ورقة فيها ترويسة جاهزة. التاجر يختاره من إعدادات الفاتورة، ويُطبع اسم المحل ورقم الهاتف في الترويسة.</div>
+    <div class="note">اختر صورة واحدة أو أكثر لأوراق فيها ترويسة جاهزة. اسم كل نموذج يأخذ اسم ملف الصورة تلقائياً. التاجر يختار النموذج من إعدادات الفاتورة، ويُطبع اسم المحل ورقم الهاتف في الترويسة.</div>
     <div id="admTplList" style="margin-top:8px"></div>
-    <label>اسم النموذج</label><input id="admTplName" placeholder="مثال: نموذج الشركات">
-    <label>صورة النموذج</label><input id="admTplFile" type="file" accept="image/*">
+    <label>صور النماذج (تقدر تختار عدة صور مرة وحدة)</label>
+    <input id="admTplFile" type="file" accept="image/*" multiple>
     <div class="row">
       <div><label>أعلى (mm)</label><input id="admTplTop" type="number" min="0" step="1" value="50"></div>
       <div><label>أسفل (mm)</label><input id="admTplBottom" type="number" min="0" step="1" value="25"></div>
       <div><label>جانبين (mm)</label><input id="admTplSide" type="number" min="0" step="1" value="15"></div>
     </div>
-    <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="admTplHide" style="width:auto"> النموذج فيه ترويسة جاهزة (إخفاء الاسم والهيدر الافتراضي)</label>
-    <div style="margin-top:10px"><button class="btn" id="admTplAdd">+ إضافة النموذج</button></div>
+    <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="admTplHide" style="width:auto"> النماذج فيها ترويسة جاهزة (إخفاء الاسم والهيدر الافتراضي)</label>
+    <div style="margin-top:10px"><button class="btn" id="admTplAdd">+ إضافة النماذج</button></div>
 
     <h3>📩 طلبات التفعيل</h3>
     <div style="overflow-x:auto">
@@ -670,7 +670,7 @@ function renderAdmTpls(){
     </div>`).join('') || '<div class="note">لا توجد نماذج مضافة بعد</div>';
 }
 window.delTemplate = id => confirmBox('حذف هذا النموذج من القائمة؟', async () => {
-  if (await saveTemplates(templates.filter(t => t.id !== id))) { renderAdmTpls(); toast('تم الحذف ✔'); }
+  if (await saveTemplates(templates.filter(t => t.id !== id))) { renderAdmTpls(); renderTplGrid(); toast('تم الحذف ✔'); }
 });
 function fileToJpeg(file, maxW){
   return new Promise(res => {
@@ -692,22 +692,26 @@ function fileToJpeg(file, maxW){
   });
 }
 $('admTplAdd').onclick = async () => {
-  const name = $('admTplName').value.trim();
-  const f = $('admTplFile').files[0];
-  if (!name) return toast('اكتب اسم النموذج');
-  if (!f) return toast('اختر صورة النموذج');
-  const img = await fileToJpeg(f, 1400);
-  if (!img) return toast('تعذر قراءة الصورة، جرّب صورة أخرى');
-  const t = {
-    id: Date.now().toString(36), name, img,
-    top: parseFloat($('admTplTop').value) || 0,
-    bottom: parseFloat($('admTplBottom').value) || 0,
-    side: parseFloat($('admTplSide').value) || 0,
-    hideHead: $('admTplHide').checked
-  };
-  if (await saveTemplates([...templates, t])) {
-    $('admTplName').value = ''; $('admTplFile').value = ''; $('admTplHide').checked = false;
-    renderAdmTpls(); toast('تمت إضافة النموذج ✔');
+  const files = [...$('admTplFile').files];
+  if (!files.length) return toast('اختر صورة واحدة أو أكثر');
+  const top = parseFloat($('admTplTop').value) || 0;
+  const bottom = parseFloat($('admTplBottom').value) || 0;
+  const side = parseFloat($('admTplSide').value) || 0;
+  const hideHead = $('admTplHide').checked;
+  const added = [];
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i];
+    toast('جاري تجهيز ' + (i + 1) + ' من ' + files.length + '...');
+    const img = await fileToJpeg(f, 1400);
+    if (!img) { toast('تعذر قراءة: ' + f.name); continue; }
+    const name = f.name.replace(/\.[^.]+$/, '') || ('نموذج ' + (i + 1));
+    added.push({ id: Date.now().toString(36) + i, name, img, top, bottom, side, hideHead });
+  }
+  if (!added.length) return;
+  if (await saveTemplates([...templates, ...added])) {
+    $('admTplFile').value = ''; $('admTplHide').checked = false;
+    renderAdmTpls(); renderTplGrid();
+    toast('تمت إضافة ' + added.length + ' نموذج ✔');
   }
 };
 
