@@ -75,6 +75,16 @@
   .period button{flex:1}
   .metric{background:#eef2ff;border-radius:12px;padding:14px;margin:10px 0;font-size:22px;font-weight:bold;color:var(--main);text-align:center}
 
+  /* اختيار النموذج */
+  .tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:8px}
+  .tpl-card{background:#fff;border:2px solid var(--line);border-radius:10px;padding:8px;cursor:pointer;font-family:inherit;font-size:13px;color:var(--txt);text-align:center}
+  .tpl-card.on{border-color:var(--main);background:#eef2ff}
+  .tpl-card .th{height:70px;border:1px solid var(--line);border-radius:6px;background:#fff;margin-bottom:6px;background-size:cover;background-position:center}
+  .tpl-card .th-classic{border-bottom:5px solid #1d4ed8}
+  .tpl-card .th-modern{background:linear-gradient(#1d4ed8 0 40%,#fff 40%)}
+  .tpl-card .th-minimal{background:repeating-linear-gradient(#fff 0 9px,#d1d5db 9px 10px)}
+  .tpl-card .th-formal{border:3px double #1d4ed8}
+
   /* الفاتورة */
   #sheet{background:#fff;border:1px solid var(--line);border-radius:12px;padding:24px;flex:1.3;min-width:320px;position:relative;z-index:0;overflow:hidden}
   #wm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-30deg);z-index:-1;pointer-events:none;user-select:none;white-space:nowrap;font:900 200px/1 Arial,Helvetica,sans-serif;letter-spacing:.05em;color:var(--main);opacity:.07}
@@ -100,6 +110,18 @@
   #sheet.narrow .totals{width:100%}
   #sheet.tpl{background-size:100% 100%;background-repeat:no-repeat;-webkit-print-color-adjust:exact;print-color-adjust:exact;border-radius:0}
   #sigCanvas{width:100%;height:auto;aspect-ratio:600/260;border:1px dashed #9ca3af;border-radius:8px;touch-action:none;background:#fff;cursor:crosshair}
+
+  /* تصميم النماذج الجاهزة */
+  #sheet[data-design="modern"] .inv-head{background:var(--main);color:#fff;margin:-24px -24px 14px;padding:18px 24px;border-bottom:0;border-radius:12px 12px 0 0}
+  #sheet[data-design="modern"] .inv-head .co,#sheet[data-design="modern"] .inv-head .info{color:#fff}
+  #sheet[data-design="modern"] table th{background:#111827;border-color:#111827}
+  #sheet[data-design="minimal"] .inv-head{border-bottom:1px solid #9ca3af}
+  #sheet[data-design="minimal"] .inv-head .co{color:#111827}
+  #sheet[data-design="minimal"] table th{background:#fff;color:#111827;border-bottom:2px solid #111827}
+  #sheet[data-design="minimal"] .totals .grand{border-top:1px solid #111827;color:#111827}
+  #sheet[data-design="formal"]{border:4px double var(--main)}
+  #sheet[data-design="formal"] .inv-head{flex-direction:column;text-align:center;border-bottom:1px solid var(--main)}
+  #sheet[data-design="formal"] .inv-head .co{text-transform:uppercase;letter-spacing:.08em}
 
   #pvBar{position:fixed;top:0;left:0;right:0;background:#111827;padding:10px;display:none;gap:8px;justify-content:center;z-index:40}
   body.preview #pvBar{display:flex}
@@ -171,7 +193,7 @@
     <button class="card-btn" data-go="reports" data-owner><span class="ic">📊</span><b>التقارير</b><small>اليوم والأسبوع والشهر</small></button>
     <button class="card-btn" data-go="staff" data-owner><span class="ic">👷</span><b>العمال</b><small id="hStaff">—</small></button>
     <button class="card-btn" id="hPlanCard" data-go="plan" data-owner><span class="ic">💳</span><b>الاشتراك</b><small id="hPlan">—</small></button>
-    <button class="card-btn" data-go="settings" data-owner><span class="ic">⚙️</span><b>الإعدادات</b><small>الشعار والتوقيع</small></button>
+    <button class="card-btn" data-go="settings" data-owner><span class="ic">⚙️</span><b>الإعدادات</b><small>الشعار والتوقيع والنموذج</small></button>
   </div>
 </section>
 
@@ -331,14 +353,19 @@
 <section id="v-settings" class="view">
   <div class="panel">
     <h2>⚙️ إعدادات الفاتورة</h2>
-    <label>اسم الشركة / المحل</label><input id="sCompany">
-    <label>بيانات الهيدر (العنوان، الهاتف) — كل سطر في سطر</label><textarea id="sInfo" rows="3"></textarea>
+    <label>اسم الشركة / المحل / المؤسسة</label><input id="sCompany">
+    <label>رقم هاتف المحل</label><input id="sPhone" type="tel" inputmode="tel" placeholder="مثال: 36332213">
+    <label>بيانات الهيدر (العنوان) — كل سطر في سطر</label><textarea id="sInfo" rows="3"></textarea>
     <label>نص أسفل الفاتورة</label><textarea id="sFooter" rows="2"></textarea>
     <label>نص أسفل الفاتورة بالفرنسية</label><textarea id="sFooterFr" rows="2"></textarea>
     <div class="row">
       <div><label>العملة</label><input id="sCurrency"></div>
       <div><label>لون الفاتورة</label><input id="sColor" type="color"></div>
     </div>
+
+    <h3>🎨 نموذج الفاتورة</h3>
+    <div class="note">اختر النموذج اللي يناسبك. النماذج اللي يضيفها الأدمن تظهر هنا أيضاً.</div>
+    <div class="tpl-grid" id="tplGrid"></div>
 
     <h3>اللوجو</h3>
     <input id="sLogo" type="file" accept="image/*">
@@ -358,8 +385,8 @@
     <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="sWmOn" style="width:auto"> إظهار الخلفية بالحروف</label>
     <label>نص الخلفية</label><input id="sWmText" maxlength="12" placeholder="مثال: الاسم المختصر">
 
-    <h3>نموذج الصفحة للطباعة</h3>
-    <div class="note">ارفع صورة ورقة جاهزة (ترويسة المحل) لتُطبع الفاتورة فوقها.</div>
+    <h3>نموذج صفحة مرفوع يدوياً</h3>
+    <div class="note">ارفع صورة ورقة جاهزة لتُطبع الفاتورة فوقها. إذا رفعت صورة هنا تُستخدم بدل النموذج المختار.</div>
     <input id="sTpl" type="file" accept="image/*">
     <div style="margin-top:8px"><img id="tplPrev" style="max-height:120px;border:1px solid var(--line)" alt=""> <button class="btn red sm" id="tplDel">حذف النموذج</button></div>
     <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="sTplHide" style="width:auto"> إخفاء الهيدر واللوجو الافتراضيين</label>
@@ -409,6 +436,19 @@
       <div><input id="payNumInput" placeholder="رقم الحساب أو المحفظة"></div>
       <div class="fit"><button class="btn sm" id="payNumSave">حفظ</button></div>
     </div>
+
+    <h3>🧾 نماذج الفواتير</h3>
+    <div class="note">أضف نموذج بصورة ورقة فيها ترويسة جاهزة. التاجر يختاره من إعدادات الفاتورة، ويُطبع اسم المحل ورقم الهاتف في الترويسة.</div>
+    <div id="admTplList" style="margin-top:8px"></div>
+    <label>اسم النموذج</label><input id="admTplName" placeholder="مثال: نموذج الشركات">
+    <label>صورة النموذج</label><input id="admTplFile" type="file" accept="image/*">
+    <div class="row">
+      <div><label>أعلى (mm)</label><input id="admTplTop" type="number" min="0" step="1" value="50"></div>
+      <div><label>أسفل (mm)</label><input id="admTplBottom" type="number" min="0" step="1" value="25"></div>
+      <div><label>جانبين (mm)</label><input id="admTplSide" type="number" min="0" step="1" value="15"></div>
+    </div>
+    <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="admTplHide" style="width:auto"> النموذج فيه ترويسة جاهزة (إخفاء الاسم والهيدر الافتراضي)</label>
+    <div style="margin-top:10px"><button class="btn" id="admTplAdd">+ إضافة النموذج</button></div>
 
     <h3>📩 طلبات التفعيل</h3>
     <div style="overflow-x:auto">
@@ -518,9 +558,10 @@ const sb = window.supabase.createClient(SUPA_URL, SUPA_KEY);
 
 let subPrice = 300;
 const DEF = {
-  settings:{company:'اسم الشركة',info:'العنوان\nالهاتف',footer:'شكرا لتعاملكم معنا',currency:'MRU',color:'#1d4ed8',logo:'',sig:'',pin:'1234',tpl:'',tplHide:true,tplTop:50,tplBottom:25,tplSide:15,footerFr:'Merci pour votre confiance',wmOn:false,wmText:''}
+  settings:{company:'اسم الشركة',phone:'',info:'العنوان',footer:'شكرا لتعاملكم معنا',currency:'MRU',color:'#1d4ed8',logo:'',sig:'',pin:'1234',tpl:'',tplId:'',design:'classic',tplHide:true,tplTop:50,tplBottom:25,tplSide:15,footerFr:'Merci pour votre confiance',wmOn:false,wmText:''}
 };
 let db = { products:[], settings:Object.assign({}, DEF.settings), counter:1, lang:'ar', paper:'a4' };
+let templates = [];
 let isOwner = false, isPlatformAdmin = false, adminOK = false, pendingView = null;
 const PREF_KEY = 'invoicePrefs';
 const SUBS_SEEN_KEY = 'subsSeenCount';
@@ -573,6 +614,102 @@ async function loadSubPrice(){
   $('planPrice').textContent = subPrice;
   $('subPriceInput').value = subPrice;
 }
+
+// ===== نماذج الفواتير =====
+const BUILTIN_DESIGNS = [
+  {key:'classic', name:'كلاسيك'},
+  {key:'modern',  name:'عصري'},
+  {key:'minimal', name:'بسيط'},
+  {key:'formal',  name:'رسمي'}
+];
+async function loadTemplates(){
+  const { data } = await sb.from('platform_settings').select('value').eq('key','invoice_templates').maybeSingle();
+  try { templates = JSON.parse((data && data.value) || '[]'); } catch(e){ templates = []; }
+  if (!Array.isArray(templates)) templates = [];
+}
+async function saveTemplates(list){
+  const { error } = await sb.from('platform_settings').upsert({ key:'invoice_templates', value: JSON.stringify(list) });
+  if (error) { toast('تعذر الحفظ: ' + error.message); return false; }
+  templates = list; return true;
+}
+function renderTplGrid(){
+  const s = db.settings;
+  const built = BUILTIN_DESIGNS.map(d => {
+    const on = !s.tpl && (s.design || 'classic') === d.key;
+    return `<button class="tpl-card ${on ? 'on' : ''}" onclick="pickDesign('${d.key}')"><div class="th th-${d.key}"></div>${d.name}</button>`;
+  });
+  const custom = templates.map(t => {
+    const on = s.tpl && s.tplId === t.id;
+    return `<button class="tpl-card ${on ? 'on' : ''}" onclick="pickTemplate('${t.id}')"><div class="th" style="background:url(${t.img}) center/cover"></div>${esc(t.name)}</button>`;
+  });
+  $('tplGrid').innerHTML = built.concat(custom).join('');
+}
+function afterDesignChange(){
+  const s = db.settings;
+  save(); applyPaper(); render(); renderTplGrid();
+  $('tplPrev').src = s.tpl || ''; $('tplPrev').style.display = s.tpl ? '' : 'none';
+  $('sTplHide').checked = !!s.tplHide; $('sTplTop').value = s.tplTop; $('sTplBottom').value = s.tplBottom; $('sTplSide').value = s.tplSide;
+}
+window.pickDesign = key => {
+  Object.assign(db.settings, {design:key, tpl:'', tplId:''});
+  afterDesignChange();
+  toast('تم اختيار النموذج ✔');
+};
+window.pickTemplate = id => {
+  const t = templates.find(x => x.id === id); if (!t) return;
+  Object.assign(db.settings, {design:'custom', tpl:t.img, tplId:t.id, tplTop:t.top, tplBottom:t.bottom, tplSide:t.side, tplHide:!!t.hideHead});
+  afterDesignChange();
+  toast('تم اختيار النموذج ✔');
+};
+function renderAdmTpls(){
+  $('admTplList').innerHTML = templates.map(t => `
+    <div class="list-card">
+      <img src="${t.img}" style="height:60px;border:1px solid var(--line);border-radius:6px" alt="">
+      <div style="flex:1"><b>${esc(t.name)}</b><small>هوامش: ${t.top} / ${t.bottom} / ${t.side} mm${t.hideHead ? ' · فيه ترويسة جاهزة' : ''}</small></div>
+      <button class="btn red sm" onclick="delTemplate('${t.id}')">حذف</button>
+    </div>`).join('') || '<div class="note">لا توجد نماذج مضافة بعد</div>';
+}
+window.delTemplate = id => confirmBox('حذف هذا النموذج من القائمة؟', async () => {
+  if (await saveTemplates(templates.filter(t => t.id !== id))) { renderAdmTpls(); toast('تم الحذف ✔'); }
+});
+function fileToJpeg(file, maxW){
+  return new Promise(res => {
+    const r = new FileReader();
+    r.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, maxW / img.width), c = document.createElement('canvas');
+        c.width = img.width * k; c.height = img.height * k;
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+        g.drawImage(img, 0, 0, c.width, c.height);
+        res(c.toDataURL('image/jpeg', 0.85));
+      };
+      img.onerror = () => res(null);
+      img.src = r.result;
+    };
+    r.onerror = () => res(null);
+    r.readAsDataURL(file);
+  });
+}
+$('admTplAdd').onclick = async () => {
+  const name = $('admTplName').value.trim();
+  const f = $('admTplFile').files[0];
+  if (!name) return toast('اكتب اسم النموذج');
+  if (!f) return toast('اختر صورة النموذج');
+  const img = await fileToJpeg(f, 1400);
+  if (!img) return toast('تعذر قراءة الصورة، جرّب صورة أخرى');
+  const t = {
+    id: Date.now().toString(36), name, img,
+    top: parseFloat($('admTplTop').value) || 0,
+    bottom: parseFloat($('admTplBottom').value) || 0,
+    side: parseFloat($('admTplSide').value) || 0,
+    hideHead: $('admTplHide').checked
+  };
+  if (await saveTemplates([...templates, t])) {
+    $('admTplName').value = ''; $('admTplFile').value = ''; $('admTplHide').checked = false;
+    renderAdmTpls(); toast('تمت إضافة النموذج ✔');
+  }
+};
 
 // ===== الترجمة الفرنسية (للعناصر الأساسية) =====
 const FR = {"الفواتير":"Factures","المواد":"Articles","التقارير":"Rapports","العمال":"Employés","الاشتراك":"Abonnement","الإعدادات":"Paramètres","المشتركون":"Abonnés","فاتورة جديدة":"Nouvelle facture","خروج":"Déconnexion","رجوع":"Retour","حفظ الفاتورة":"Enregistrer la facture","طباعة / PDF":"Imprimer / PDF","معاينة":"Aperçu","الإجمالي النهائي":"Total","المجموع":"Sous-total","الخصم":"Remise","الضريبة":"Taxe","اسم العميل":"Nom du client","التاريخ":"Date","الكمية":"Quantité","السعر":"Prix","إضافة":"Ajouter","حذف":"Supprimer","عرض":"Afficher"};
@@ -840,7 +977,7 @@ function render(){
 
   const {sub, disc, rate, tax, total} = calc();
   $('vCompany').textContent = s.company;
-  $('vInfo').textContent = s.info;
+  $('vInfo').textContent = s.info + (s.phone ? '\n📞 ' + s.phone : '');
   $('vLogo').src = s.logo || ''; $('vLogo').style.display = s.logo ? '' : 'none';
   $('vNo').textContent = String(db.counter).padStart(4,'0');
   $('vCustomer').textContent = $('customer').value || '—';
@@ -1087,7 +1224,7 @@ function refreshSigPrev(){
 function loadSettingsForm(){
   if (!isOwner) return;
   const s = db.settings;
-  $('sCompany').value=s.company; $('sInfo').value=s.info; $('sFooter').value=s.footer; $('sFooterFr').value=s.footerFr||'';
+  $('sCompany').value=s.company; $('sPhone').value=s.phone||''; $('sInfo').value=s.info; $('sFooter').value=s.footer; $('sFooterFr').value=s.footerFr||'';
   $('sCurrency').value=s.currency; $('sColor').value=s.color;
   ['pinOld','pinNew','pinNew2','pwOld','pwNew','pwNew2'].forEach(i => $(i).value='');
   $('logoPrev').src=s.logo||''; $('logoPrev').style.display = s.logo ? '' : 'none';
@@ -1095,6 +1232,7 @@ function loadSettingsForm(){
   $('tplPrev').src=s.tpl||''; $('tplPrev').style.display = s.tpl ? '' : 'none';
   $('sTplHide').checked=!!s.tplHide; $('sTplTop').value=s.tplTop; $('sTplBottom').value=s.tplBottom; $('sTplSide').value=s.tplSide;
   refreshSigPrev();
+  renderTplGrid();
 }
 $('sLogo').onchange = e => {
   const f = e.target.files[0]; if(!f) return;
@@ -1178,21 +1316,22 @@ $('sTpl').onchange = e => {
       const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0,0,c.width,c.height);
       g.drawImage(img,0,0,c.width,c.height);
       db.settings.tpl = c.toDataURL('image/jpeg',0.85);
+      db.settings.tplId = '';
       $('tplPrev').src = db.settings.tpl; $('tplPrev').style.display = '';
-      save(); applyPaper(); toast('تم حفظ نموذج الصفحة ✔');
+      save(); applyPaper(); renderTplGrid(); toast('تم حفظ نموذج الصفحة ✔');
     };
     img.onerror = () => toast('تعذر قراءة الصورة، جرّب صورة أخرى');
     img.src = r.result;
   };
   r.readAsDataURL(f);
 };
-$('tplDel').onclick = () => { db.settings.tpl=''; $('tplPrev').style.display='none'; $('sTpl').value=''; save(); applyPaper(); toast('تم حذف النموذج'); };
+$('tplDel').onclick = () => { db.settings.tpl=''; db.settings.tplId=''; $('tplPrev').style.display='none'; $('sTpl').value=''; save(); applyPaper(); renderTplGrid(); toast('تم حذف النموذج'); };
 $('sSave').onclick = () => {
   const s = db.settings;
   s.wmOn = $('sWmOn').checked; s.wmText = $('sWmText').value.trim();
   s.tplHide = $('sTplHide').checked;
   s.tplTop = parseFloat($('sTplTop').value)||0; s.tplBottom = parseFloat($('sTplBottom').value)||0; s.tplSide = parseFloat($('sTplSide').value)||0;
-  s.company=$('sCompany').value; s.info=$('sInfo').value; s.footer=$('sFooter').value; s.footerFr=$('sFooterFr').value;
+  s.company=$('sCompany').value; s.phone=$('sPhone').value.trim(); s.info=$('sInfo').value; s.footer=$('sFooter').value; s.footerFr=$('sFooterFr').value;
   s.currency=$('sCurrency').value; s.color=$('sColor').value;
   save(); render(); applyPaper(); alert('تم الحفظ ✔');
 };
@@ -1231,6 +1370,7 @@ function applyPaper(){
   st.textContent = '@page{size:A4;margin:' + (tpl ? '0' : p.m) + '}';
   const sh = $('sheet');
   sh.classList.toggle('tpl', tpl);
+  sh.dataset.design = tpl ? 'custom' : (s.design || 'classic');
   sh.style.width = tpl ? p.pw : ''; sh.style.maxWidth = '';
   sh.style.flex = tpl ? 'none' : '';
   sh.style.minHeight = tpl ? p.ph : '';
@@ -1272,7 +1412,6 @@ async function loadSubs(){
   if (!isPlatformAdmin) return;
   const { data, error } = await sb.rpc('admin_list_merchants');
   if (error) return toast('تعذر تحميل المشتركين');
-  // تسجيل العدد الحالي كـ "تمت مشاهدته" لإخفاء علامة الزيادة
   try { localStorage.setItem(SUBS_SEEN_KEY, String((data || []).length)); } catch(e){}
   const totalRev = (data||[]).reduce((a,r) => a + Number(r.revenue||0), 0);
   const totalInv = (data||[]).reduce((a,r) => a + Number(r.invoices_count||0), 0);
@@ -1295,6 +1434,7 @@ async function loadSubs(){
   }).join('') || '<tr><td colspan="11" style="text-align:center;color:#9ca3af">لا يوجد مشتركين بعد</td></tr>';
   loadPayNumInput();
   loadRequests();
+  renderAdmTpls();
 }
 $('subsRefresh').onclick = loadSubs;
 
@@ -1446,6 +1586,7 @@ async function enterApp(){
   $('signupBox').classList.add('hidden');
   applyRoles();
   await loadSubPrice();
+  await loadTemplates();
 
   if (!isPlatformAdmin && !(await checkSubscription())) {
     await loadPaymentNumber();
