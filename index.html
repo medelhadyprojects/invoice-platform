@@ -76,8 +76,8 @@
   .period button{flex:1}
   .metric{background:#eef2ff;border-radius:12px;padding:14px;margin:10px 0;font-size:22px;font-weight:bold;color:var(--main);text-align:center}
 
-  /* شريط اختيار القالب (العداد في الوسط) */
-  .tpl-bar{flex:0 0 100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  /* شريط اسم القالب فوق الفاتورة مباشرة */
+  .tpl-bar{flex:0 0 100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:-4px}
   .tpl-info{text-align:center;flex:1;min-width:130px}
   .tpl-info b{display:block;font-size:15px}
   .tpl-info small{color:#6b7280;font-size:12px}
@@ -218,14 +218,6 @@
 
 <!-- الفاتورة -->
 <section id="v-invoice" class="view">
-  <div class="tpl-bar noprint" id="tplBar">
-    <div class="tpl-info" style="flex:1">
-      <b id="tplName">—</b>
-      <small id="tplCount"></small>
-    </div>
-    <button class="btn green sm" id="tplConfirm">✅ اعتماد كقالب افتراضي</button>
-  </div>
-
   <div class="panel noprint">
     <h2>بيانات الفاتورة</h2>
     <div class="row">
@@ -270,6 +262,13 @@
   </div>
 
   <div class="sheet-wrap">
+    <div class="tpl-bar noprint" id="tplBar">
+      <div class="tpl-info">
+        <b id="tplName">—</b>
+        <small id="tplCount"></small>
+      </div>
+      <button class="btn green sm" id="tplConfirm">✅ اعتماد كقالب افتراضي</button>
+    </div>
     <button class="side-nav prev noprint" id="tplLeft" title="القالب السابق">❮</button>
     <div id="sheet">
       <div id="wm" aria-hidden="true"></div>
