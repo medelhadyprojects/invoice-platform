@@ -29,6 +29,7 @@
   label{display:block;font-size:13px;margin:8px 0 4px;color:#374151}
   input,select,textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;font-size:14px;font-family:inherit;background:#fff}
   button.btn{background:var(--main);color:#fff;border:0;padding:10px 16px;border-radius:8px;cursor:pointer;font-size:14px}
+  button.btn:disabled{opacity:.5;cursor:default}
   button.btn.gray{background:#6b7280}
   button.btn.green{background:#16a34a}
   button.btn.red{background:#dc2626}
@@ -75,7 +76,17 @@
   .period button{flex:1}
   .metric{background:#eef2ff;border-radius:12px;padding:14px;margin:10px 0;font-size:22px;font-weight:bold;color:var(--main);text-align:center}
 
-  /* اختيار النموذج */
+  /* شريط اختيار القالب */
+  .tpl-bar{flex:0 0 100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .tpl-nav{display:flex;align-items:center;gap:10px}
+  .nav-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#f9fafb;cursor:pointer;font-size:18px;color:var(--main);font-family:inherit}
+  .nav-btn:active{transform:scale(.92)}
+  .tpl-info{text-align:center;min-width:130px}
+  .tpl-info b{display:block;font-size:15px}
+  .tpl-info small{color:#6b7280;font-size:12px}
+  .spark{position:fixed;width:7px;height:7px;border-radius:50%;pointer-events:none;z-index:80}
+
+  /* اختيار النموذج في الإعدادات */
   .tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:8px}
   .tpl-card{background:#fff;border:2px solid var(--line);border-radius:10px;padding:8px;cursor:pointer;font-family:inherit;font-size:13px;color:var(--txt);text-align:center}
   .tpl-card.on{border-color:var(--main);background:#eef2ff}
@@ -125,7 +136,7 @@
 
   #pvBar{position:fixed;top:0;left:0;right:0;background:#111827;padding:10px;display:none;gap:8px;justify-content:center;z-index:40}
   body.preview #pvBar{display:flex}
-  body.preview header.top,body.preview .view,body.preview .panel{display:none!important}
+  body.preview header.top,body.preview .view,body.preview .panel,body.preview .tpl-bar{display:none!important}
   body.preview #v-invoice{display:flex!important;justify-content:center;padding-top:70px}
   body.preview #sheet{box-shadow:0 4px 20px rgba(0,0,0,.2)}
   body.preview #sheet:not(.tpl){max-width:100%}
@@ -199,6 +210,18 @@
 
 <!-- الفاتورة -->
 <section id="v-invoice" class="view">
+  <div class="tpl-bar noprint" id="tplBar">
+    <div class="tpl-nav">
+      <button class="nav-btn" id="tplLeft" title="القالب السابق">❮</button>
+      <div class="tpl-info">
+        <b id="tplName">—</b>
+        <small id="tplCount"></small>
+      </div>
+      <button class="nav-btn" id="tplRight" title="القالب التالي">❯</button>
+    </div>
+    <button class="btn green sm" id="tplConfirm">✅ اعتماد كقالب افتراضي</button>
+  </div>
+
   <div class="panel noprint">
     <h2>بيانات الفاتورة</h2>
     <div class="row">
@@ -564,6 +587,7 @@ const DEF = {
 };
 let db = { products:[], settings:Object.assign({}, DEF.settings), counter:1, lang:'ar', paper:'a4' };
 let templates = [];
+let previewKey = null; // معاينة قالب من شريط الفاتورة (لا تُحفظ إلا بالاعتماد)
 let isOwner = false, isPlatformAdmin = false, adminOK = false, pendingView = null;
 const PREF_KEY = 'invoicePrefs';
 const SUBS_SEEN_KEY = 'subsSeenCount';
@@ -634,6 +658,38 @@ async function saveTemplates(list){
   if (error) { toast('تعذر الحفظ: ' + error.message); return false; }
   templates = list; return true;
 }
+
+// قائمة كل القوالب (جاهزة + قوالب الأدمن) مع الإعدادات التي يطبقها كل قالب
+function tplList(){
+  const builtin = BUILTIN_DESIGNS.map(d => ({
+    key: 'b:' + d.key, name: d.name,
+    state: { design: d.key, tpl: '', tplId: '' }
+  }));
+  const custom = templates.map(t => ({
+    key: 'c:' + t.id, name: t.name,
+    state: { design: 'custom', tpl: t.img, tplId: t.id, tplTop: t.top, tplBottom: t.bottom, tplSide: t.side, tplHide: !!t.hideHead }
+  }));
+  return builtin.concat(custom);
+}
+// القالب المعتمد حالياً للمحل
+function currentDefaultKey(){
+  const s = db.settings;
+  if (s.tpl && s.tplId) return 'c:' + s.tplId;
+  if (s.tpl) return 'u';
+  return 'b:' + (s.design || 'classic');
+}
+function currentTplIdx(list){
+  const k = previewKey || currentDefaultKey();
+  const i = list.findIndex(x => x.key === k);
+  return i < 0 ? 0 : i;
+}
+// الإعدادات الفعلية للعرض: إعدادات المحل + القالب تحت المعاينة (إن وُجدت)
+function activeSettings(){
+  if (!previewKey) return db.settings;
+  const it = tplList().find(x => x.key === previewKey);
+  return it ? Object.assign({}, db.settings, it.state) : db.settings;
+}
+
 function renderTplGrid(){
   const s = db.settings;
   const built = BUILTIN_DESIGNS.map(d => {
@@ -648,6 +704,7 @@ function renderTplGrid(){
 }
 function afterDesignChange(){
   const s = db.settings;
+  previewKey = null;
   save(); applyPaper(); render(); renderTplGrid();
   $('tplPrev').src = s.tpl || ''; $('tplPrev').style.display = s.tpl ? '' : 'none';
   $('sTplHide').checked = !!s.tplHide; $('sTplTop').value = s.tplTop; $('sTplBottom').value = s.tplBottom; $('sTplSide').value = s.tplSide;
@@ -663,6 +720,59 @@ window.pickTemplate = id => {
   afterDesignChange();
   toast('تم اختيار النموذج ✔');
 };
+
+// ===== شريط اختيار القالب في الفاتورة =====
+function updateTplBar(){
+  const list = tplList();
+  if (!list.length) return;
+  const cur = currentTplIdx(list), it = list[cur];
+  $('tplName').textContent = it.name;
+  $('tplCount').textContent = (cur + 1) + ' من ' + list.length;
+  const isDef = it.key === currentDefaultKey();
+  $('tplConfirm').disabled = isDef;
+  $('tplConfirm').textContent = isDef ? '✔ هذا هو القالب الافتراضي' : '✅ اعتماد كقالب افتراضي';
+}
+function stepTpl(d, btn){
+  const list = tplList(), n = list.length;
+  if (!n) return;
+  const next = (currentTplIdx(list) + d + n) % n;
+  previewKey = list[next].key;
+  applyPaper(); updateTplBar(); burst(btn, 6);
+}
+$('tplRight').onclick = e => stepTpl(1, e.currentTarget);
+$('tplLeft').onclick = e => stepTpl(-1, e.currentTarget);
+$('tplConfirm').onclick = () => {
+  const list = tplList(), it = list[currentTplIdx(list)];
+  if (!it) return;
+  Object.assign(db.settings, it.state);
+  previewKey = null;
+  save(); applyPaper(); render(); renderTplGrid(); updateTplBar();
+  burst($('tplConfirm'), 22);
+  toast('تم اعتماد "' + it.name + '" كقالب افتراضي ✔');
+};
+
+// فرقعات صغيرة
+function burst(anchor, n = 12){
+  if (!anchor) return;
+  const r = anchor.getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const cols = ['#f43f5e','#22c55e','#3b82f6','#f59e0b','#a855f7','#14b8a6'];
+  for (let i = 0; i < n; i++){
+    const p = document.createElement('span');
+    p.className = 'spark';
+    p.style.background = cols[i % cols.length];
+    p.style.left = cx + 'px'; p.style.top = cy + 'px';
+    document.body.appendChild(p);
+    const a = Math.random() * Math.PI * 2, d = 24 + Math.random() * 36;
+    const anim = p.animate(
+      [{ transform:'translate(-50%,-50%) scale(1)', opacity:1 },
+       { transform:`translate(calc(-50% + ${Math.cos(a)*d}px), calc(-50% + ${Math.sin(a)*d}px)) scale(.2)`, opacity:0 }],
+      { duration: 550 + Math.random() * 250, easing:'ease-out' }
+    );
+    anim.onfinish = () => p.remove();
+  }
+}
+
 function renderAdmTpls(){
   $('admTplList').innerHTML = templates.map(t => `
     <div class="list-card">
@@ -742,7 +852,7 @@ function show(name){
   $('backBtn').classList.toggle('hidden', name === 'home');
   document.body.dataset.view = name;
   if (name === 'home') loadHome();
-  if (name === 'invoice') render();
+  if (name === 'invoice') { render(); applyPaper(); updateTplBar(); }
   if (name === 'history') loadHistory();
   if (name === 'products') renderProducts();
   if (name === 'reports') openReports();
@@ -1372,7 +1482,7 @@ $('pwChange').onclick = async () => {
 const PAPERS = {a4:{s:'A4',m:'14mm',pw:'210mm',ph:'296mm'}};
 function applyPaper(){
   const p = PAPERS.a4;
-  const s = db.settings, tpl = !!s.tpl;
+  const s = activeSettings(), tpl = !!s.tpl;
   let st = $('pageStyle');
   if(!st){ st = document.createElement('style'); st.id = 'pageStyle'; document.head.appendChild(st); }
   st.textContent = '@page{size:A4;margin:' + (tpl ? '0' : p.m) + '}';
@@ -1418,7 +1528,6 @@ $('langSel').onchange = () => { db.lang = $('langSel').value; savePrefs(); apply
 // ===== المشتركون (مدير المنصة) =====
 async function loadSubs(){
   if (!isPlatformAdmin) return;
-  // قسم النماذج يظهر دائماً، ولا يتأثر بنجاح طلب المشتركين
   renderAdmTpls();
   loadPayNumInput();
   loadRequests();
