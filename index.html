@@ -63,9 +63,10 @@
   .diff{background:#16a34a;color:#fff;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:bold}
   .big-btn{width:100%;background:var(--main);color:#fff;border:0;border-radius:12px;padding:18px;font-size:17px;font-weight:bold;cursor:pointer;margin-bottom:12px}
   .home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-  .card-btn{background:#fff;border:0.5px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;text-align:center;font-family:inherit;color:var(--txt);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}  .card-btn .ic{font-size:26px}
-  .card-btn b{font-size:15px;margin-top:6px}
-  .card-btn small{color:#6b7280;font-size:12px}
+  .card-btn{background:#fff;border:0.5px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;text-align:center;font-family:inherit;color:var(--txt);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+  .card-btn .ic{font-size:34px;line-height:1}
+  .card-btn b{font-size:17px;margin-top:4px}
+  .card-btn small{color:#6b7280;font-size:13px;text-align:center}
   .card-warn{background:#fef3c7;border-color:#f59e0b}
   .list-card{background:#fff;border:0.5px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;cursor:default}
   .list-card b{display:block;font-size:14px}
@@ -76,7 +77,7 @@
   .metric{background:#eef2ff;border-radius:12px;padding:14px;margin:10px 0;font-size:22px;font-weight:bold;color:var(--main);text-align:center}
 
   /* شريط اسم القالب فوق الفاتورة مباشرة */
-  .tpl-bar{flex:0 0 100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:-4px}
+  .tpl-bar{width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
   .tpl-info{text-align:center;flex:1;min-width:130px}
   .tpl-info b{display:block;font-size:15px}
   .tpl-info small{color:#6b7280;font-size:12px}
@@ -154,7 +155,10 @@
     .home-grid{gap:10px}
     .view{padding:10px}
     input,select,textarea{font-size:16px}
-    .card-btn{padding:14px}
+    .card-btn{padding:18px 12px}
+    .card-btn .ic{font-size:40px}
+    .card-btn b{font-size:18px}
+    .card-btn small{font-size:14px}
     .subs-btn{flex:0 0 110px}
     .side-nav.prev{inset-inline-start:-6px}
     .side-nav.next{inset-inline-end:-6px}
