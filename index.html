@@ -84,8 +84,8 @@
   .spark{position:fixed;width:7px;height:7px;border-radius:50%;pointer-events:none;z-index:80}
 
   /* أسهم التنقل على طرفي الفاتورة */
-  .sheet-wrap{position:relative;flex:1.3;min-width:320px;display:flex;align-items:stretch}
-  .sheet-wrap #sheet{flex:1;min-width:0}
+  .sheet-wrap{position:relative;flex:1.3;min-width:320px;display:flex;flex-direction:column;gap:8px}
+  .sheet-wrap #sheet{width:100%;min-width:0}
   .side-nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12);cursor:pointer;font-size:18px;color:var(--main);font-family:inherit;z-index:5;display:flex;align-items:center;justify-content:center}
   .side-nav:active{transform:translateY(-50%) scale(.92)}
   .side-nav.prev{inset-inline-start:-21px}
